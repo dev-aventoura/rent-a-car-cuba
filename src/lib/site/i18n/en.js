@@ -216,6 +216,17 @@ export default {
 	'errors.car.title': 'That car is not available',
 	'errors.car.text': 'It may have left the catalogue. Have a look at the full fleet.',
 
+		'car.extras.free': 'Free',
+	'car.extras.per_day': 'per day',
+	'car.extras.per_booking': 'per booking',
+	'booking.age.label': 'Driver between 25 and 75 years old',
+	'booking.age.hint': 'Outside that range the supplier charges a daily surcharge of about USD 13–20, paid at the desk.',
+	'booking.age.warning': 'You entered an age outside 25–75: the supplier will charge an age surcharge at hand-over.',
+	'booking.summary.car': 'Rental',
+	'booking.summary.extras': 'Additional services',
+	'booking.summary.grand_total': 'Total to pay',
+	'booking.summary.extras_pending': 'Extras are confirmed and paid when you pick up the car.',
+
 	'content.read_more': 'Read more',
 	'content.empty': 'No content published yet.'
 };

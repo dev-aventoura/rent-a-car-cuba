@@ -216,6 +216,17 @@ export default {
 	'errors.car.title': 'Dieses Auto ist nicht verfügbar',
 	'errors.car.text': 'Vielleicht ist es aus dem Katalog. Sieh dir die ganze Flotte an.',
 
+		'car.extras.free': 'Kostenlos',
+	'car.extras.per_day': 'pro Tag',
+	'car.extras.per_booking': 'pro Buchung',
+	'booking.age.label': 'Fahrer zwischen 25 und 75 Jahre',
+	'booking.age.hint': 'Außerhalb dieses Bereichs berechnet der Anbieter einen Tageszuschlag von etwa 13–20 USD, zahlbar am Schalter.',
+	'booking.age.warning': 'Du hast ein Alter außerhalb von 25–75 angegeben: Der Anbieter berechnet bei der Übergabe einen Alterszuschlag.',
+	'booking.summary.car': 'Miete',
+	'booking.summary.extras': 'Zusatzleistungen',
+	'booking.summary.grand_total': 'Zu zahlender Gesamtbetrag',
+	'booking.summary.extras_pending': 'Zusatzleistungen werden bei der Abholung bestätigt und bezahlt.',
+
 	'content.read_more': 'Weiterlesen',
 	'content.empty': 'Noch keine Inhalte veröffentlicht.'
 };

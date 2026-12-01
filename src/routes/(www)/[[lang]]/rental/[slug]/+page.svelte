@@ -14,7 +14,7 @@
 	import Alert from '$lib/site/components/Alert.svelte';
 	import Combobox from '$lib/site/components/Combobox.svelte';
 	import DateRange from '$lib/site/components/DateRange.svelte';
-	import SelectField from '$lib/site/components/SelectField.svelte';
+	import TimeSelect from '$lib/site/components/TimeSelect.svelte';
 	import Toggle from '$lib/site/components/Toggle.svelte';
 
 	/** @type {{ lang: string, slug: string, localities: any[], search: any, samePlace: boolean, days: number, product: any, quote: any, rates: any[] }} */
@@ -231,16 +231,28 @@
 				<p class="mt-1 text-sm text-[var(--site-ink-soft)]">{tr('booking.extras.note')}</p>
 				<div class="mt-4 grid gap-3 sm:grid-cols-2">
 					{#each EXTRAS as extra}
-						<div class="flex items-start gap-3 rounded-2xl border border-[var(--site-line)] p-4">
-							<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--site-primary)]/10 text-[var(--site-primary)]">
-								<Icon icon={extra.icon} class="text-lg" />
-							</span>
-							<div class="min-w-0">
-								<p class="text-sm font-semibold">{extra.label[lang] ?? extra.label.es}</p>
-								<p class="mt-0.5 text-xs leading-relaxed text-[var(--site-ink-soft)]">
-									{extra.hint[lang] ?? extra.hint.es}
-								</p>
+						<div class="flex items-start justify-between gap-3 rounded-2xl border border-[var(--site-line)] p-4">
+							<div class="flex min-w-0 items-start gap-3">
+								<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--site-primary)]/10 text-[var(--site-primary)]">
+									<Icon icon={extra.icon} class="text-lg" />
+								</span>
+								<div class="min-w-0">
+									<p class="text-sm font-semibold">{extra.label[lang] ?? extra.label.es}</p>
+									<p class="mt-0.5 line-clamp-3 text-xs leading-relaxed text-[var(--site-ink-soft)]">
+										{extra.hint[lang] ?? extra.hint.es}
+									</p>
+								</div>
 							</div>
+							<span class="shrink-0 text-right text-xs font-bold text-[var(--site-primary)]">
+								{#if extra.price === 0}
+									{tr('car.extras.free')}
+								{:else}
+									{money(extra.price, currency)}
+									<span class="block text-[10px] font-medium text-[var(--site-ink-soft)]">
+										{extra.unit === 'day' ? tr('car.extras.per_day') : tr('car.extras.per_booking')}
+									</span>
+								{/if}
+							</span>
 						</div>
 					{/each}
 				</div>
@@ -307,16 +319,16 @@
 					<DateRange {lang} bind:from bind:to layout="single" label={tr('search.dates')} />
 
 					<div class="grid grid-cols-2 gap-2">
-						<SelectField
+						<TimeSelect
 							name="pickup-time"
 							label={tr('car.summary.pickup_time')}
-							options={TIME_OPTIONS}
+							options={TIME_OPTIONS.map((time) => time.value)}
 							bind:value={pickupTime}
 						/>
-						<SelectField
+						<TimeSelect
 							name="dropoff-time"
 							label={tr('car.summary.return_time')}
-							options={TIME_OPTIONS}
+							options={TIME_OPTIONS.map((time) => time.value)}
 							bind:value={dropoffTime}
 						/>
 					</div>

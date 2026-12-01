@@ -14,13 +14,14 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { createBooking, getCar, isNotFound, DigitourError } from '$lib/server/digitour.js';
 import { loadLocalities } from '$lib/server/localities.js';
-import { createReference, saveBooking, EXTRA_CODES } from '$lib/server/bookings.js';
+import { createReference, saveBooking } from '$lib/server/bookings.js';
 import { sendBookingEmail } from '$lib/server/mailer.js';
 import { serverConfig } from '$lib/server/env.js';
 import { carPath, localePath } from '$lib/site/paths.js';
 import { readSearch as readLocalitySearch, searchIds } from '$lib/site/search.js';
 import { findLocality, toBookingLocation, localityName } from '$lib/site/localities.js';
 import { rentalDays } from '$lib/site/format.js';
+import { readExtraLines, extrasTotal, extrasSummary, findExtra } from '$lib/site/extras.js';
 
 const PICKUP_HOUR = '10:00';
 const DROPOFF_HOUR = '10:00';
@@ -108,13 +109,14 @@ export const actions = {
 			passport: text(form.get('passport')),
 			flight: text(form.get('flight')),
 			message: text(form.get('message')),
+			age_ok: form.get('age_ok') === 'on',
 			terms: form.get('terms') === 'on'
 		};
 
-		const extras = form
-			.getAll('extras')
-			.map((value) => text(value))
-			.filter((code) => EXTRA_CODES.includes(code));
+		const extras = readExtraLines((name) => {
+			const value = form.get(name);
+			return value === null ? null : text(value);
+		});
 
 		/** @type {Record<string, string>} */
 		const errors = {};
@@ -192,11 +194,12 @@ export const actions = {
 		const departure = toBookingLocation(departureLocality, lang);
 		const dropoff = toBookingLocation(dropoffLocality, lang);
 
+		const extraNames = extrasSummary(extras, lang);
+
 		const specialRequests = [
 			values.message,
-			extras.length
-				? `Extras solicitados: ${extras.join(', ')}`
-				: '',
+			extraNames.length ? `Extras solicitados: ${extraNames.join(', ')}` : '',
+			values.age_ok ? '' : 'Conductor fuera del rango 25–75 años (suplemento por edad)',
 			`Recogida: ${departure?.Name ?? values.pickup}`,
 			`Devolución: ${dropoff?.Name ?? values.dropoff}`
 		]
@@ -249,13 +252,16 @@ export const actions = {
 			: car.quote;
 
 		const rate = car.rates.find((item) => item.covers !== false) ?? null;
+		const currency = quote?.currency ?? 'USD';
+		const extrasAmount = extrasTotal(extras, days);
+		const grandTotal = Number(quote?.total ?? 0) + extrasAmount;
 
 		const bookingForEmail = {
 			ref: reference,
 			code: values.car,
 			image: car.product.image ?? '',
 			price: quote?.total ?? '',
-			currency: quote?.currency ?? 'USD',
+			currency,
 			vendor: car.product.subtitle ?? '',
 			car_type: car.product.title ?? '',
 			trip_length: days,
@@ -264,7 +270,21 @@ export const actions = {
 			end_date: search.to,
 			end_hour: values.dtime,
 			trip_loc_departure: departure,
-			trip_loc_return: dropoff
+			trip_loc_return: dropoff,
+			extras: extras
+				.map(({ code, quantity }) => {
+					const extra = findExtra(code);
+					if (!extra) return null;
+					const units = extra.unit === 'day' ? days : 1;
+					return {
+						name: extra.label[lang] ?? extra.label.es,
+						quantity,
+						total: extra.price * quantity * units
+					};
+				})
+				.filter(Boolean),
+			extras_total: extrasAmount,
+			grand_total: grandTotal
 		};
 
 		// La reserva ya existe en DigiTour: los fallos de aquí en adelante no

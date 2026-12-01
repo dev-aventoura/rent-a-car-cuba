@@ -112,7 +112,7 @@ async function upsertClient(personal) {
  *   quote: { total?: number, currency?: string, perUnitMin?: number },
  *   rate: { code?: string, perDay?: number } | null,
  *   personal: Record<string, any>,
- *   extras: string[],
+ *   extras: { code: string, quantity?: number }[],
  *   apiBooking: any,
  *   departure: Record<string, any> | null,
  *   dropoff: Record<string, any> | null
@@ -154,13 +154,23 @@ async function insertRental({
 		},
 		amenities: {},
 		notes: {},
-		extras: extras.map((code) => findExtra(code)).filter(Boolean).map((extra) => ({
-			code: extra.code,
-			name: extra.label[personal.language] ?? extra.label.es,
-			value: null,
-			required: false,
-			daily: false
-		}))
+		extras: extras
+			.map(({ code, quantity }) => {
+				const extra = findExtra(code);
+				if (!extra) return null;
+				const qty = Math.max(1, Math.min(Number(quantity ?? 1), extra.max));
+				const units = extra.unit === 'day' ? Math.max(1, days) : 1;
+				return {
+					code,
+					name: extra.label?.[personal.language] ?? extra.label?.es ?? code,
+					quantity: qty,
+					unit: extra.unit,
+					price: extra.price,
+					value: extra.price * qty * units,
+					total: extra.price * qty * units
+				};
+			})
+			.filter(Boolean)
 	};
 
 	const rows = await query(

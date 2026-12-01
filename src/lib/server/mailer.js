@@ -226,6 +226,25 @@ function voucherHtml(booking, lang = 'es') {
 		[amount, `${booking.price} ${booking.currency}`]
 	];
 
+	// Extras y total: solo aparecen cuando el cliente ha contratado alguno.
+	if (Array.isArray(booking.extras) && booking.extras.length > 0) {
+		const extrasLabel = { es: 'Extras', en: 'Extras', de: 'Extras' }[lang] ?? 'Extras';
+		const totalLabel = { es: 'Total', en: 'Total', de: 'Gesamt' }[lang] ?? 'Total';
+		const list = booking.extras
+			.map((extra) => {
+				const quantity = Number(extra.quantity ?? 1);
+				const prefix = quantity > 1 ? `${quantity} × ` : '';
+				const value = extra.total ? ` (${extra.total} ${booking.currency})` : '';
+				return `${prefix}${extra.name}${value}`;
+			})
+			.join(' · ');
+
+		rows.push([extrasLabel, list]);
+		if (booking.grand_total) {
+			rows.push([totalLabel, `${booking.grand_total} ${booking.currency}`]);
+		}
+	}
+
 	return `<table style="width:100%;border-collapse:collapse;margin:16px 0;font-family:Arial,sans-serif;font-size:14px">
 		${rows
 			.map(

@@ -217,6 +217,17 @@ export default {
 	'errors.car.title': 'Ese coche no está disponible',
 	'errors.car.text': 'Puede que haya salido del catálogo. Mira la flota completa.',
 
+		'car.extras.free': 'Gratis',
+	'car.extras.per_day': 'por día',
+	'car.extras.per_booking': 'por reserva',
+	'booking.age.label': 'Conductor entre 25 y 75 años',
+	'booking.age.hint': 'Fuera de ese rango el proveedor aplica un suplemento diario de unos 13–20 USD, que se paga en el mostrador.',
+	'booking.age.warning': 'Has indicado una edad fuera de 25–75 años: el proveedor cobrará un suplemento por edad al entregar el coche.',
+	'booking.summary.car': 'Alquiler',
+	'booking.summary.extras': 'Servicios adicionales',
+	'booking.summary.grand_total': 'Total a pagar',
+	'booking.summary.extras_pending': 'Los extras se confirman y se pagan al recoger el coche.',
+
 	'content.read_more': 'Leer más',
 	'content.empty': 'Todavía no hay contenido publicado.'
 };

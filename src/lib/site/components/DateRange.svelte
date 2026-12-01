@@ -111,6 +111,9 @@
 			zIndex: 80,
 			readonly: true,
 			autoApply: true,
+			// Dos meses en escritorio; en móvil uno para que quepa en pantalla.
+			grid: 2,
+			calendars: typeof window !== 'undefined' && window.innerWidth >= 720 ? 2 : 1,
 			// Hay que pasar las clases: los nombres en texto solo funcionan si el
 			// bundle registra los plugins en el objeto global, y aquí no lo hace.
 			plugins: [RangePlugin, LockPlugin],
@@ -127,18 +130,27 @@
 
 		// easepick escribe en el input solo la fecha que recibe en `date`; aquí se
 		// conserva el rango que trae la URL y se abre el calendario en ese mes.
+		if (from) {
+			try {
+				picker.gotoDate(new Date(`${from}T12:00:00`));
+				// RangePlugin expone `setDateRange` en el propio picker y acepta
+				// objetos Date, así no reinterpreta el formato de presentación.
+				if (to && typeof picker.setDateRange === 'function') {
+					picker.setDateRange(
+						new Date(`${from}T12:00:00`),
+						new Date(`${to}T12:00:00`)
+					);
+				}
+			} catch {
+				/* si la fecha no es válida, el calendario queda en el mes actual */
+			}
+		}
+
 		if (layout === 'single') {
 			if (singleEl) singleEl.value = combined;
 		} else {
 			if (startEl) startEl.value = fromText;
 			if (endEl) endEl.value = toText;
-		}
-		if (from) {
-			try {
-				picker.gotoDate(new Date(`${from}T12:00:00`));
-			} catch {
-				/* si la fecha no es válida, el calendario queda en el mes actual */
-			}
 		}
 
 		// El rango elegido se refleja en los inputs ocultos del formulario.

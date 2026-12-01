@@ -3,7 +3,7 @@
 	import Icon from '@iconify/svelte';
 	import { t } from '$lib/site/i18n/index.js';
 	import { longDate, money } from '$lib/site/format.js';
-	import { EXTRAS } from '$lib/site/extras.js';
+	import { EXTRAS, extrasTotal } from '$lib/site/extras.js';
 	import { carPath } from '$lib/site/paths.js';
 	import Button from '$lib/site/components/Button.svelte';
 	import Field from '$lib/site/components/Field.svelte';
@@ -11,6 +11,8 @@
 	import TextareaField from '$lib/site/components/TextareaField.svelte';
 	import Stepper from '$lib/site/components/Stepper.svelte';
 	import Alert from '$lib/site/components/Alert.svelte';
+	import Toggle from '$lib/site/components/Toggle.svelte';
+	import EntryRequirements from '$lib/site/components/EntryRequirements.svelte';
 
 	/** @type {{ lang: string, slug: string, search: any, days: number, product: any, quote: any, rates: any[], data: any }} */
 	export let data;
@@ -28,7 +30,32 @@
 
 	$: values = form?.values ?? {};
 	$: errors = form?.errors ?? {};
-	$: selectedExtras = form?.extras ?? [];
+
+	/** Cantidades por servicio adicional (0 = no contratado). */
+	let extraQty = Object.fromEntries(EXTRAS.map((extra) => [extra.code, 0]));
+	if (Array.isArray(form?.extras)) {
+		for (const line of form.extras) {
+			if (line?.code && line.code in extraQty) extraQty[line.code] = Number(line.quantity ?? 0);
+		}
+	}
+	let ageOk = form?.values?.age_ok ?? true;
+
+	$: extraLines = Object.entries(extraQty)
+		.filter(([, quantity]) => Number(quantity) > 0)
+		.map(([code, quantity]) => ({ code, quantity: Number(quantity) }));
+	$: extrasAmount = extrasTotal(extraLines, data.days);
+	$: grandTotal = Number(total ?? 0) + extrasAmount;
+
+	function changeExtra(extra, delta) {
+		extraQty = {
+			...extraQty,
+			[extra.code]: Math.max(0, Math.min(extra.max, Number(extraQty[extra.code]) + delta))
+		};
+	}
+
+	function toggleExtra(extra, on) {
+		extraQty = { ...extraQty, [extra.code]: on ? 1 : 0 };
+	}
 
 	$: titles =
 		lang === 'de'
@@ -194,30 +221,102 @@
 			<section class="site-card p-5 sm:p-6">
 				<h2 class="site-h3">{tr('booking.section.extras')}</h2>
 				<p class="mt-1 text-xs text-[var(--site-ink-soft)]">{tr('booking.extras.note')}</p>
-				<div class="mt-4 grid gap-3 sm:grid-cols-2">
+
+				<div class="mt-2 divide-y divide-[var(--site-line)]">
 					{#each EXTRAS as extra}
-						<label
-							class="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--site-line)] p-3 transition hover:border-[var(--site-primary)]/40"
-						>
-							<input
-								type="checkbox"
-								name="extras"
-								value={extra.code}
-								checked={selectedExtras.includes(extra.code)}
-								class="mt-0.5 h-4 w-4 rounded border-slate-300 text-[var(--site-primary)] focus:ring-[var(--site-primary)]"
-							/>
-							<span class="min-w-0">
-								<span class="flex items-center gap-1.5 text-sm font-semibold">
-									<Icon icon={extra.icon} class="text-base text-[var(--site-primary)]" />
-									{extra.label[lang] ?? extra.label.es}
+						<div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+							<div class="flex min-w-0 flex-1 items-start gap-3">
+								<span
+									class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--site-primary)]/10 text-[var(--site-primary)]"
+								>
+									<Icon icon={extra.icon} class="text-lg" />
 								</span>
-								<span class="mt-0.5 block text-xs leading-relaxed text-[var(--site-ink-soft)]">
-									{extra.hint[lang] ?? extra.hint.es}
-								</span>
-							</span>
-						</label>
+								<div class="min-w-0">
+									<p class="text-sm font-semibold leading-snug">
+										{extra.label[lang] ?? extra.label.es}
+									</p>
+									<p class="mt-0.5 line-clamp-2 text-xs leading-relaxed text-[var(--site-ink-soft)]">
+										{extra.hint[lang] ?? extra.hint.es}
+									</p>
+								</div>
+							</div>
+
+							<div class="flex shrink-0 items-center gap-4">
+								<div class="text-right">
+									{#if extra.price === 0}
+										<span class="text-xs font-bold uppercase tracking-wide text-emerald-700">
+											{tr('car.extras.free')}
+										</span>
+									{:else}
+										<span class="text-sm font-bold text-[var(--site-primary)]">
+											{money(extra.price, currency)}
+										</span>
+										<span class="block text-[10px] text-[var(--site-ink-soft)]">
+											{extra.unit === 'day' ? tr('car.extras.per_day') : tr('car.extras.per_booking')}
+										</span>
+									{/if}
+								</div>
+
+								{#if extra.max > 1}
+									<div
+										class="flex items-center rounded-full border border-[var(--site-line)] bg-white"
+									>
+										<button
+											type="button"
+											class="flex h-8 w-8 items-center justify-center rounded-l-full text-lg text-[var(--site-ink-soft)] transition hover:bg-[var(--site-sand)] disabled:opacity-30"
+											aria-label={`− ${extra.label[lang] ?? extra.label.es}`}
+											disabled={extraQty[extra.code] <= 0}
+											on:click={() => changeExtra(extra, -1)}
+										>
+											−
+										</button>
+										<span class="w-6 text-center text-sm font-bold">{extraQty[extra.code]}</span>
+										<button
+											type="button"
+											class="flex h-8 w-8 items-center justify-center rounded-r-full text-lg text-[var(--site-ink-soft)] transition hover:bg-[var(--site-sand)] disabled:opacity-30"
+											aria-label={`+ ${extra.label[lang] ?? extra.label.es}`}
+											disabled={extraQty[extra.code] >= extra.max}
+											on:click={() => changeExtra(extra, 1)}
+										>
+											+
+										</button>
+									</div>
+								{:else}
+									<Toggle
+										checked={extraQty[extra.code] > 0}
+										on:change={(event) => toggleExtra(extra, event.detail)}
+									/>
+								{/if}
+							</div>
+
+							<input type="hidden" name={`extra_${extra.code}`} value={extraQty[extra.code]} />
+						</div>
 					{/each}
 				</div>
+			</section>
+
+			<section class="site-card p-5 sm:p-6">
+				<label class="flex cursor-pointer items-start gap-3">
+					<input
+						type="checkbox"
+						name="age_ok"
+						checked={ageOk}
+						on:change={(event) => (ageOk = event.currentTarget.checked)}
+						class="mt-0.5 h-4 w-4 rounded border-slate-300 text-[var(--site-primary)] focus:ring-[var(--site-primary)]"
+					/>
+					<span class="min-w-0">
+						<span class="block text-sm font-semibold">{tr('booking.age.label')}</span>
+						<span class="mt-0.5 block text-xs leading-relaxed text-[var(--site-ink-soft)]">
+							{tr('booking.age.hint')}
+						</span>
+					</span>
+				</label>
+
+				{#if !ageOk}
+					<div class="mt-3">
+						<Alert tone="warning">{tr('booking.age.warning')}</Alert>
+					</div>
+				{/if}
 			</section>
 
 			<section class="site-card p-5 sm:p-6">
@@ -303,17 +402,29 @@
 					</div>
 
 					{#if total !== null}
-						<div class="mt-4 rounded-2xl bg-[var(--site-sand)] p-4">
-							<div class="flex items-baseline justify-between">
-								<span class="text-xs font-bold uppercase tracking-wide text-[var(--site-ink-soft)]">
-									{tr('car.summary.total')}
+						<div class="mt-4 space-y-1.5 rounded-2xl bg-[var(--site-sand)] p-4">
+							<div class="flex justify-between gap-3 text-xs text-[var(--site-ink-soft)]">
+								<span>{tr('booking.summary.car')}</span>
+								<span class="font-semibold text-[var(--site-ink)]">{money(total, currency)}</span>
+							</div>
+							{#if extrasAmount > 0}
+								<div class="flex justify-between gap-3 text-xs text-[var(--site-ink-soft)]">
+									<span>{tr('booking.summary.extras')}</span>
+									<span class="font-semibold text-[var(--site-ink)]">
+										{money(extrasAmount, currency)}
+									</span>
+								</div>
+							{/if}
+							<div class="flex items-baseline justify-between gap-2 border-t border-[var(--site-line)] pt-2">
+								<span class="text-[11px] font-bold uppercase tracking-wide text-[var(--site-ink-soft)]">
+									{tr('booking.summary.grand_total')}
 								</span>
 								<span class="text-2xl font-extrabold text-[var(--site-primary)]">
-									{money(total, currency)}
+									{money(grandTotal, currency)}
 								</span>
 							</div>
-							<p class="mt-1 text-xs text-[var(--site-ink-soft)]">
-								{money(perDay, currency)} × {data.days} {tr('results.days')}
+							<p class="pt-1 text-[11px] leading-relaxed text-[var(--site-ink-soft)]">
+								{tr('booking.summary.extras_pending')}
 							</p>
 						</div>
 					{/if}
@@ -322,5 +433,9 @@
 				</div>
 			</div>
 		</aside>
+	</div>
+
+	<div class="mt-10">
+		<EntryRequirements {lang} />
 	</div>
 </div>
