@@ -1,252 +1,276 @@
 <script>
-	import { page } from '$app/stores';
-	import { _ } from '$language/i18n.js';
-	import cookie from '$lib/cookies';
-	import { meta } from '$lib/store/meta.js';
-	import { options_get } from '$lib/store/options';
+	/**
+	 * Página de artículo de la guía: contenido HTML de `website_info` dentro de
+	 * `site-prose`, con metadatos, temas, artículos relacionados y aviso cuando
+	 * se muestra la versión inglesa por falta de traducción.
+	 */
 	import Icon from '@iconify/svelte';
-	import sanitizeHtml from 'sanitize-html';
-	import { beforeUpdate, onMount } from 'svelte';
-	import GasStationComponent from '../../map/GasStationComponent.svelte';
+	import Button from '$lib/site/components/Button.svelte';
+	import Alert from '$lib/site/components/Alert.svelte';
+	import { localePath } from '$lib/site/paths.js';
+	import { longDate } from '$lib/site/format.js';
+	import { t } from '$lib/site/i18n/index.js';
+	import dict from '$lib/site/i18n/pages/info.js';
 
+	/** @type {{ lang: string, article: any, articleLang: string, related: any[] }} */
 	export let data;
 
-	let article = data.data.article[0];
-	let alreadyVote = true;
+	const MAP_PERMALINKS = ['tankstellen-in-kuba', 'gasolineras-en-cuba', 'cuba-gas-stations-map'];
 
-	let checkIfVote = () => {
-		let vote = JSON.parse($cookie.read('article_vote'));
-		if (!vote) return false;
+	$: lang = data.lang ?? 'es';
+	$: page = dict[lang] ?? dict.es;
+	$: tr = (key) => page[key] ?? dict.es[key] ?? key;
+	$: article = data.article;
+	$: related = data.related ?? [];
 
-		if (vote.includes(article.id)) return true;
-
-		return false;
+	/** Entidades HTML habituales en los artículos antiguos de la base de datos. */
+	const NAMED_ENTITIES = {
+		amp: '&',
+		lt: '<',
+		gt: '>',
+		quot: '"',
+		apos: "'",
+		nbsp: ' ',
+		aacute: 'á',
+		eacute: 'é',
+		iacute: 'í',
+		oacute: 'ó',
+		uacute: 'ú',
+		uuml: 'ü',
+		auml: 'ä',
+		ouml: 'ö',
+		szlig: 'ß',
+		ntilde: 'ñ',
+		Aacute: 'Á',
+		Eacute: 'É',
+		Iacute: 'Í',
+		Oacute: 'Ó',
+		Uacute: 'Ú',
+		ldquo: '“',
+		rdquo: '”',
+		lsquo: '‘',
+		rsquo: '’',
+		laquo: '«',
+		raquo: '»',
+		ndash: '–',
+		mdash: '—',
+		hellip: '…',
+		deg: '°',
+		euro: '€'
 	};
 
-	let loadArticle = async (permalink) => {
-		const { data: article_raw, error } = await data.supabase
-			.from('website_info')
-			.select()
-			.eq('permalink', permalink);
-
-		return article_raw[0];
-	};
-
-	let updateArticle = async (type) => {
-		let count = 0,
-			field = 'vote_up';
-
-		if (type == 'up') {
-			article.vote_up++;
-			count = article.vote_up;
-		}
-		if (type == 'down') {
-			field = 'vote_down';
-			article.vote_down++;
-			count = article.vote_down;
-		}
-
-		// Database Stuff
-
-		const { error } = await data.supabase
-			.from('website_info')
-			.update({ [field]: count })
-			.eq('id', article.id);
-
-		if (error) console.log(error);
-
-		let vote = JSON.parse($cookie.read('article_vote'));
-		if (!vote) vote = [];
-		if (!vote.includes(article.id)) vote.push(article.id);
-		$cookie.create('article_vote', JSON.stringify(vote));
-
-		alreadyVote = true;
-	};
-
-	page.subscribe(async (val) => {
-		if (val.route.id != '/(www)/[[lang]]/info/[permalink]') return;
-		article = await loadArticle(val.params.permalink);
-	});
-
-	onMount(() => {
-		alreadyVote = false;
-		alreadyVote = checkIfVote();
-	});
-
-	const updateMeta = () => {
-		$meta.title = article.title + $meta.separator + $_('seo.title');
-		$meta.desc = sanitizeHtml(
-			article.content.length >= 300
-				? article.content.slice(0, 300) + '...'
-				: article.content,
-			{
-				allowedTags: [],
+	function decodeEntities(text) {
+		return text.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/g, (match, code) => {
+			if (code[0] === '#') {
+				const hex = code[1]?.toLowerCase() === 'x';
+				const value = parseInt(hex ? code.slice(2) : code.slice(1), hex ? 16 : 10);
+				return Number.isFinite(value) ? String.fromCodePoint(value) : match;
 			}
-		);
-		$meta.picture = article.media;
-	};
+			return NAMED_ENTITIES[code] ?? match;
+		});
+	}
 
-	updateMeta();
+	const plain = (html) =>
+		decodeEntities(String(html ?? '').replace(/<[^>]*>/g, ' '))
+			.replace(/\s+/g, ' ')
+			.trim();
 
-	beforeUpdate(() => {
-		updateMeta();
-	});
-
-	let GasStationSlug = [
-		'tankstellen-in-kuba',
-		'gasolineras-en-cuba',
-		'cuba-gas-stations-map',
-	];
-
-	// console.log($page);
-
-	// $: if (article) console.log(article);
+	$: plainText = article ? plain(article.content) : '';
+	$: readingMinutes = Math.max(1, Math.round(plainText.split(' ').filter(Boolean).length / 200));
+	$: readingText = tr('article.reading_time').replaceAll('{minutes}', String(readingMinutes));
+	$: description = plainText
+		? `${plainText.slice(0, 180).trimEnd()}${plainText.length > 180 ? '…' : ''}`
+		: tr('seo.description');
+	$: labels = article?.labels
+		? String(article.labels)
+				.split(',')
+				.map((label) => label.trim())
+				.filter(Boolean)
+		: [];
+	$: showMap = article ? MAP_PERMALINKS.includes(article.permalink) : false;
+	$: articlePath = (permalink) => localePath(lang, `/info/${encodeURIComponent(permalink)}`);
 </script>
 
-<div class="flex justify-center mb-10">
-	{#if !article}
-		<div
-			class="flex h-full min-h-[40vh] w-full flex-col items-center justify-center text-custom-main"
-		>
-			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				width="5em"
-				height="5em"
-				viewBox="0 0 24 24"
-				><g
-					fill="none"
-					stroke="currentColor"
-					stroke-linecap="round"
-					stroke-width="2"
-					><path
-						stroke-dasharray="60"
-						stroke-dashoffset="60"
-						stroke-opacity="0.3"
-						d="M12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z"
-						><animate
-							fill="freeze"
-							attributeName="stroke-dashoffset"
-							dur="1.3s"
-							values="60;0"
-						/></path
-					><path
-						stroke-dasharray="15"
-						stroke-dashoffset="15"
-						d="M12 3C16.9706 3 21 7.02944 21 12"
-						><animate
-							fill="freeze"
-							attributeName="stroke-dashoffset"
-							dur="0.3s"
-							values="15;0"
-						/><animateTransform
-							attributeName="transform"
-							dur="1.5s"
-							repeatCount="indefinite"
-							type="rotate"
-							values="0 12 12;360 12 12"
-						/></path
-					></g
-				></svg
-			>
-			{$_('database.accessing')}
-		</div>
-	{:else}
-		<article class="flex flex-col items-center w-full max-w-6xl gap-5">
-			<section
-				class="relative flex h-[300px] w-full overflow-hidden rounded-t-xl"
-			>
-				{#if article.media}
-					<img
-						src={article.media}
-						alt="Article Background"
-						class="absolute object-cover w-full h-full"
-					/>
-				{:else}
-					<div
-						class="absolute flex flex-col items-center justify-center w-full h-full bg-slate-100 text-slate-500"
-					>
-						<span class="flex w-24 text-slate-400">
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								viewBox="0 0 24 24"
-								><path
-									fill="currentColor"
-									d="M13.09 20H6l6-6l1.88 1.88c.62-.98 1.48-1.78 2.52-2.28L18 12v1.09c.33-.05.66-.09 1-.09s.67.04 1 .09V8l-6-6H6c-1.11 0-2 .89-2 2v16a2 2 0 0 0 2 2h7.81c-.35-.61-.6-1.28-.72-2M13 3.5L18.5 9H13zM8 9a2 2 0 1 1 0 4c-1.11 0-2-.89-2-2s.9-2 2-2m14.54 7.88L20.41 19l2.13 2.12l-1.42 1.42L19 20.41l-2.12 2.13l-1.41-1.42L17.59 19l-2.12-2.12l1.41-1.41L19 17.59l2.12-2.12z"
-								/></svg
-							>
-						</span>
-						Missing media
-					</div>
-				{/if}
+<svelte:head>
+	<title>{article ? `${article.title} — Rent a Car Cuba` : tr('article.notfound.title')}</title>
+	<meta name="description" content={description} />
+</svelte:head>
 
-				<div
-					class="absolute bottom-0 flex items-center justify-between w-full px-5 py-2 text-white bg-black border-t border-white border-opacity-30 bg-opacity-30 backdrop-blur"
-				>
-					<div class="flex items-baseline gap-2">
-						<h1
-							class="min-w-max justify-start rounded-lg !text-base font-bold tracking-tight text-white [text-shadow:_1px_1px_2px_rgb(0_0_0_/_90%)] sm:!text-3xl"
-						>
-							{@html article.title}
-						</h1>
-						<!-- <span class="text-xs">
-							{@html dayjs(article.created_at).format(
-								'DD of MMMM, YYYY'
-							)}
-						</span> -->
-					</div>
-					{#if options_get('website.articles_ratings')}
-						<fieldset disabled={alreadyVote}>
-							<div class="flex items-center text-xs">
-								<button
-									on:click={() => {
-										updateArticle('up');
-									}}
-									class="flex items-center gap-1 px-2 py-1 duration-300 border border-transparent rounded-lg group enabled:hover:border-emerald-500 enabled:hover:bg-white"
-								>
-									<div
-										class="px-3 text-white rounded bg-emerald-500"
-									>
-										{article.vote_up}
-									</div>
-									<Icon
-										icon="mdi:thumbs-up-outline"
-										class="text-xl text-emerald-500 group-enabled:group-active:scale-90"
-									/>
-								</button>
-								<button
-									on:click={() => {
-										updateArticle('down');
-									}}
-									class="flex items-center gap-1 px-2 py-1 duration-300 border border-transparent rounded-lg group enabled:hover:border-rose-500 enabled:hover:bg-white"
-								>
-									<Icon
-										icon="mdi:thumbs-down-outline"
-										class="text-xl text-rose-500 group-enabled:group-active:scale-90"
-									/>
-									<div
-										class="px-3 text-white rounded bg-rose-500"
-									>
-										{article.vote_down}
-									</div>
-								</button>
-							</div>
-						</fieldset>
+{#if !article}
+	<!-- Artículo inexistente -->
+	<section class="site-container py-16 sm:py-24">
+		<div class="site-card mx-auto max-w-xl px-6 py-12 text-center">
+			<div
+				class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--site-primary)]/10 text-[var(--site-primary)]"
+			>
+				<Icon icon="mdi:file-document-outline" class="text-2xl" />
+			</div>
+			<h1 class="site-h2 mt-4">{tr('article.notfound.title')}</h1>
+			<p class="mt-2 text-sm leading-relaxed text-[var(--site-ink-soft)]">
+				{tr('article.notfound.text')}
+			</p>
+			<div class="mt-6 flex flex-wrap justify-center gap-3">
+				<Button href={localePath(lang, '/info')} variant="primary" icon="mdi:arrow-left" iconPosition="left">
+					{tr('article.back')}
+				</Button>
+				<Button href={localePath(lang, '/rental')} variant="outline">
+					{tr('list.cta.button')}
+				</Button>
+			</div>
+		</div>
+	</section>
+{:else}
+	<!-- Cabecera del artículo -->
+	<section class="border-b border-[var(--site-line)] bg-[var(--site-sand)]">
+		<div class="site-container py-10 sm:py-14">
+			<a
+				href={localePath(lang, '/info')}
+				class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--site-primary)] transition hover:opacity-80"
+			>
+				<Icon icon="mdi:arrow-left" class="text-base" />
+				{tr('article.back')}
+			</a>
+
+			<h1 class="site-h1 mt-4 max-w-4xl">{article.title}</h1>
+
+			<div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--site-ink-soft)]">
+				{#if article.author}
+					<span class="inline-flex items-center gap-1.5">
+						<Icon icon="mdi:account-outline" class="text-base" />
+						{article.author}
+					</span>
+				{/if}
+				{#if article.created_at}
+					<span class="inline-flex items-center gap-1.5">
+						<Icon icon="mdi:calendar-blank-outline" class="text-base" />
+						<time datetime={article.created_at}>{longDate(article.created_at, lang)}</time>
+					</span>
+				{/if}
+				<span class="inline-flex items-center gap-1.5">
+					<Icon icon="mdi:clock-outline" class="text-base" />
+					{readingText}
+				</span>
+			</div>
+		</div>
+	</section>
+
+	{#if data.articleLang !== lang}
+		<div class="site-container pt-8">
+			<div class="max-w-3xl"><Alert tone="info">{tr('article.fallback.notice')}</Alert></div>
+		</div>
+	{/if}
+
+	{#if article.media}
+		<figure class="site-container pt-8">
+			<img
+				src={article.media}
+				alt={article.title}
+				class="aspect-[16/9] w-full rounded-3xl border border-[var(--site-line)] object-cover"
+				loading="eager"
+			/>
+		</figure>
+	{/if}
+
+	<!-- Cuerpo y metadatos -->
+	<section class="site-container py-10 sm:py-14">
+		<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_290px] lg:items-start">
+			<article class="site-prose max-w-none [&_a]:break-words [&_h1]:mt-8 [&_h1]:text-2xl [&_h1]:font-extrabold [&_h1]:text-[var(--site-ink)] [&_h4]:mt-6 [&_h4]:font-bold [&_h4]:text-[var(--site-ink)] [&_table]:w-full [&_td]:border [&_td]:border-[var(--site-line)] [&_td]:p-2 [&_th]:border [&_th]:border-[var(--site-line)] [&_th]:p-2">
+				{@html article.content}
+			</article>
+
+			<aside class="space-y-4 lg:sticky lg:top-24">
+				<div class="site-card p-5">
+					{#if article.author}
+						<p class="site-eyebrow">{tr('article.author')}</p>
+						<p class="mt-1 break-all text-sm font-semibold text-[var(--site-ink)]">{article.author}</p>
+					{/if}
+					{#if article.created_at}
+						<p class="site-eyebrow mt-4">{tr('article.published')}</p>
+						<p class="mt-1 text-sm text-[var(--site-ink-soft)]">{longDate(article.created_at, lang)}</p>
+					{/if}
+					<p class="site-eyebrow mt-4">{tr('article.reading')}</p>
+					<p class="mt-1 text-sm text-[var(--site-ink-soft)]">{readingText}</p>
+
+					{#if labels.length}
+						<p class="site-eyebrow mt-4">{tr('article.labels')}</p>
+						<div class="mt-2 flex flex-wrap gap-1.5">
+							{#each labels as label}<span class="site-chip">{label}</span>{/each}
+						</div>
 					{/if}
 				</div>
 
-				<!-- <div class="absolute text-bold"></div> -->
-			</section>
-			<section
-				class="article max-w-6xl flex-col px-5 sm:min-h-[60vh] [&>div]:sm:flex-row [&>div]:flex-col [&>div]:justify-center"
-			>
-				{@html article.content}
-			</section>
-		</article>
-	{/if}
-</div>
+				{#if showMap}
+					<div class="site-panel">
+						<p class="text-sm font-bold text-[var(--site-ink)]">{t(lang, 'nav.map')}</p>
+						<a
+							href={localePath(lang, '/map')}
+							class="site-btn-primary site-btn-sm mt-3 w-full"
+						>
+							<Icon icon="mdi:map-marker-path" class="text-base" />
+							{t(lang, 'nav.map')}
+						</a>
+					</div>
+				{/if}
 
-{#if GasStationSlug.includes($page.params.permalink)}
-	<div class="mb-10 -mt-72">
-		<GasStationComponent {data} />
-	</div>
+				<div class="site-panel">
+					<p class="text-sm font-bold text-[var(--site-ink)]">{tr('article.share.title')}</p>
+					<p class="mt-1 text-xs leading-relaxed text-[var(--site-ink-soft)]">
+						{tr('article.share.text')}
+					</p>
+					<a href={localePath(lang, '/rental')} class="site-btn-primary site-btn-sm mt-3 w-full">
+						<Icon icon="mdi:car-side" class="text-base" />
+						{tr('article.share.button')}
+					</a>
+				</div>
+			</aside>
+		</div>
+	</section>
+
+	<!-- Relacionados -->
+	{#if related.length}
+		<section class="border-t border-[var(--site-line)] bg-[var(--site-sand)] py-14">
+			<div class="site-container">
+				<div class="flex flex-wrap items-end justify-between gap-3">
+					<h2 class="site-h2">{tr('article.related')}</h2>
+					<a
+						href={localePath(lang, '/info')}
+						class="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--site-primary)] hover:underline"
+					>
+						{tr('article.related_all')}
+						<Icon icon="mdi:arrow-right" class="text-base" />
+					</a>
+				</div>
+
+				<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					{#each related as item}
+						<a
+							href={articlePath(item.permalink)}
+							class="site-card site-card-hover group flex h-full flex-col overflow-hidden"
+						>
+							{#if item.media}
+								<div class="aspect-video overflow-hidden bg-[var(--site-sand)]">
+									<img
+										src={item.media}
+										alt={item.title}
+										class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+										loading="lazy"
+									/>
+								</div>
+							{/if}
+							<div class="flex flex-1 flex-col p-5">
+								<time class="text-[11px] font-medium text-[var(--site-ink-soft)]" datetime={item.created_at}>
+									{longDate(item.created_at, lang)}
+								</time>
+								<h3 class="site-h3 mt-1.5">{item.title}</h3>
+								<span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--site-primary)]">
+									{tr('card.read')}
+									<Icon icon="mdi:arrow-right" class="text-base" />
+								</span>
+							</div>
+						</a>
+					{/each}
+				</div>
+			</div>
+		</section>
+	{/if}
 {/if}

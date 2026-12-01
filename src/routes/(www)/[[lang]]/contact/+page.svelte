@@ -1,225 +1,233 @@
 <script>
-	import { _ } from '$language/i18n';
-	// import nodemailer from 'nodemailer';
+	/**
+	 * Página de contacto: formulario, datos directos y oficinas.
+	 *
+	 * El formulario hace un POST normal (sin JavaScript) a la acción de
+	 * `./+page.server.js`, que reenvía el mensaje al endpoint `/api/contact`.
+	 */
+	import { page } from '$app/stores';
+	import Icon from '@iconify/svelte';
+	import Alert from '$lib/site/components/Alert.svelte';
+	import Button from '$lib/site/components/Button.svelte';
+	import Field from '$lib/site/components/Field.svelte';
+	import SelectField from '$lib/site/components/SelectField.svelte';
+	import TextareaField from '$lib/site/components/TextareaField.svelte';
+	import { BRAND } from '$lib/site/site.js';
+	import { localePath } from '$lib/site/paths.js';
+	import dict from '$lib/site/i18n/pages/contact.js';
 
 	export let data;
+	export let form;
 
-	let sent = false,
-		_error = null;
+	/**
+	 * BRAND no expone el buzón, pero es el que recibe los mensajes del endpoint
+	 * `/api/contact` (junto con el buzón de operaciones).
+	 */
+	const CONTACT_EMAIL = 'info@aventoura.de';
 
-	let dataForm = {
-		enabled: false,
-		name: '',
-		surname: '',
-		email: '',
-		phone: '',
-		comments: '',
-	};
+	$: tr = (key) => dict[data.lang]?.[key] ?? dict.es[key] ?? key;
+	$: sent = $page.url.searchParams.get('sent') === '1';
+	$: values = form?.values ?? {};
+	$: errors = form?.errors ?? {};
 
-	const handleFormSent = async (_data) => {
-		_data.name = _data.name + ' ' + _data.surname;
-		delete _data.enabled;
-		delete _data.surname;
-
-		const { error } = await data.supabase
-			.from('contact_list')
-			.insert(_data);
-
-		await fetch('/api/contact', {
-			method: 'POST',
-			body: JSON.stringify({ info: _data }),
-		});
-
-		console.log('Sending contact email');
-
-		if (await error) {
-			_error = error.message;
-			return false;
-		} else return true;
-	};
+	$: subjectOptions = ['booking', 'vehicle', 'trip', 'other'].map((value) => ({
+		value,
+		label: tr(`subject.${value}`)
+	}));
 </script>
 
-{#if !sent}
-	<div class="px-6 py-10 bg-white isolate lg:px-8">
-		<div
-			class="absolute inset-x-0 top-[-10rem] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[-20rem]"
-		>
-			<div
-				class="relative left-1/2 -z-10 aspect-[1155/678] w-[36.125rem] max-w-none -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%-40rem)] sm:w-[72.1875rem]"
-				style="clip-path: polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)"
-			></div>
-		</div>
-		<div class="max-w-2xl mx-auto text-center">
-			<h2
-				class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl"
-			>
-				{@html $_('contact.title')}
-			</h2>
-			<p class="mt-2 text-lg leading-8 text-gray-600">
-				{@html $_('contact.sub_title')}
-			</p>
-		</div>
+<svelte:head>
+	<title>{tr('seo.title')}</title>
+	<meta name="description" content={tr('seo.description')} />
+</svelte:head>
 
-		<form
-			method="POST"
-			on:submit|preventDefault={async () => {
-				let _res = await handleFormSent(dataForm);
-				sent = _res;
-			}}
-			class="max-w-xl mx-auto mt-16 sm:mt-20"
-		>
-			<div class="grid grid-cols-1 mb-10 gap-x-8 gap-y-6 sm:grid-cols-2">
-				<div>
-					<label
-						for="first-name"
-						class="block text-sm font-semibold leading-6 text-gray-900"
-						>{@html $_('personal.forms.name')}</label
-					>
-					<div class="mt-2.5">
-						<input
-							type="text"
-							name="first-name"
-							id="first-name"
-							required={true}
-							autocomplete="given-name"
-							bind:value={dataForm.name}
-							class="block w-full rounded-md border-0 px-3.5 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 invalid:ring-rose-500 focus:ring-2 focus:ring-inset focus:ring-custom-main sm:text-sm sm:leading-6"
-						/>
-					</div>
-				</div>
-				<div>
-					<label
-						for="surname"
-						class="block text-sm font-semibold leading-6 text-gray-900"
-						>{@html $_('personal.forms.surname')}</label
-					>
-					<div class="mt-2.5">
-						<input
-							type="text"
-							name="surname"
-							id="surname"
-							required={true}
-							autocomplete="family-name"
-							bind:value={dataForm.surname}
-							class="block w-full rounded-md border-0 px-3.5 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 invalid:ring-rose-500 focus:ring-2 focus:ring-inset focus:ring-custom-main sm:text-sm sm:leading-6"
-						/>
-					</div>
-				</div>
+<!-- Cabecera -->
+<section class="border-b border-[var(--site-line)] bg-[var(--site-sand)]">
+	<div class="site-container py-14 sm:py-20">
+		<p class="site-eyebrow">{tr('hero.eyebrow')}</p>
+		<h1 class="site-h1 mt-2">{tr('hero.title')}</h1>
+		<p class="site-lead mt-3 max-w-2xl">{tr('hero.subtitle')}</p>
+	</div>
+</section>
 
-				<div class="sm:col-span-2">
-					<label
-						for="email"
-						class="block text-sm font-semibold leading-6 text-gray-900"
-						>{@html $_('personal.forms.email')}</label
+<section class="site-container py-12 sm:py-16">
+	<div class="grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-start">
+		<!-- Formulario / confirmación -->
+		<div class="site-card p-6 sm:p-8">
+			{#if sent}
+				<div class="flex flex-col items-start">
+					<div
+						class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600"
 					>
-					<div class="mt-2.5">
-						<input
-							type="email"
-							name="email"
-							id="email"
-							required={true}
-							autocomplete="email"
-							bind:value={dataForm.email}
-							class="block w-full rounded-md border-0 px-3.5 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 invalid:ring-rose-500 focus:ring-2 focus:ring-inset focus:ring-custom-main sm:text-sm sm:leading-6"
-						/>
+						<Icon icon="mdi:check-circle-outline" class="text-2xl" />
 					</div>
-				</div>
-				<div class="sm:col-span-2">
-					<label
-						for="phone-number"
-						class="block text-sm font-semibold leading-6 text-gray-900"
-						>{@html $_('personal.forms.phone')}</label
-					>
-					<div class="relative mt-2.5">
-						<input
-							type="tel"
-							name="phone-number"
-							id="phone-number"
-							autocomplete="tel"
-							bind:value={dataForm.phone}
-							class="block w-full rounded-md border-0 px-3.5 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-custom-main sm:text-sm sm:leading-6"
-						/>
-					</div>
-				</div>
-				<div class="sm:col-span-2">
-					<label
-						for="message"
-						class="block text-sm font-semibold leading-6 text-gray-900"
-						>{@html $_('personal.forms.comments')}</label
-					>
-					<div class="mt-2.5">
-						<textarea
-							name="comments"
-							id="comments"
-							rows="4"
-							bind:value={dataForm.comments}
-							class="block w-full rounded-md border-0 px-3.5 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-custom-main sm:text-sm sm:leading-6"
-						></textarea>
-					</div>
-				</div>
-				<div class="flex gap-x-4 sm:col-span-2">
-					<div class="flex items-center h-6">
-						<button
-							type="button"
-							class="flex w-8 flex-none cursor-pointer rounded-full {dataForm.enabled
-								? 'bg-custom-main'
-								: 'bg-gray-200'} p-px ring-1 ring-inset ring-gray-900/5 transition-colors duration-200 ease-in-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-							role="switch"
-							aria-checked="false"
-							aria-labelledby="switch-1-label"
-							id="switch-1-label"
-							on:click={() => {
-								dataForm.enabled = !dataForm.enabled;
-							}}
-						>
-							<span class="sr-only"
-								>{@html $_('contact.agree')}</span
-							>
+					<h2 class="site-h2 mt-4">{tr('success.title')}</h2>
+					<p class="site-prose mt-2">{tr('success.text')}</p>
 
-							<span
-								class="h-4 w-4 {dataForm.enabled
-									? 'translate-x-3.5'
-									: 'translate-x-0'} transform rounded-full bg-white shadow-sm ring-1 ring-gray-900/5 transition duration-200 ease-in-out"
-							></span>
-						</button>
+					<div class="mt-6 flex flex-wrap gap-3">
+						<Button href={localePath(data.lang, '/contact')} variant="outline" icon="mdi:email-edit-outline">
+							{tr('success.another')}
+						</Button>
+						<Button href={BRAND.phoneHref} icon="mdi:phone-outline">{BRAND.phone}</Button>
 					</div>
-					<label
-						class="text-sm leading-6 text-gray-600"
-						for="switch-1-label"
+				</div>
+			{:else}
+				<h2 class="site-h2">{tr('form.title')}</h2>
+				<p class="mt-2 text-sm leading-relaxed text-[var(--site-ink-soft)]">{tr('form.note')}</p>
+
+				{#if errors.form}
+					<div class="mt-5">
+						<Alert tone="error">{tr('error.form')}</Alert>
+					</div>
+				{/if}
+
+				<form method="POST" class="mt-6 grid gap-5 sm:grid-cols-2">
+					<Field
+						label={tr('form.name')}
+						name="name"
+						placeholder={tr('form.name_placeholder')}
+						autocomplete="name"
+						required
+						value={values.name ?? ''}
+						error={errors.name ? tr('error.name') : ''}
+					/>
+
+					<Field
+						label={tr('form.email')}
+						name="email"
+						type="email"
+						placeholder={tr('form.email_placeholder')}
+						autocomplete="email"
+						required
+						value={values.email ?? ''}
+						error={errors.email ? tr('error.email') : ''}
+					/>
+
+					<Field
+						label={tr('form.phone')}
+						name="phone"
+						type="tel"
+						placeholder={tr('form.phone_placeholder')}
+						autocomplete="tel"
+						hint={tr('form.phone_hint')}
+						value={values.phone ?? ''}
+					/>
+
+					<SelectField
+						label={tr('form.subject')}
+						name="subject"
+						placeholder={tr('form.subject_placeholder')}
+						options={subjectOptions}
+						value={values.subject ?? ''}
+					/>
+
+					<div class="sm:col-span-2">
+						<TextareaField
+							label={tr('form.message')}
+							name="message"
+							rows={5}
+							placeholder={tr('form.message_placeholder')}
+							value={values.message ?? ''}
+						/>
+						{#if errors.message}
+							<p class="mt-1.5 text-xs font-medium text-red-600">{tr('error.message')}</p>
+						{/if}
+					</div>
+
+					<div class="sm:col-span-2">
+						<label class="flex items-start gap-3 text-sm leading-relaxed text-[var(--site-ink-soft)]">
+							<input
+								type="checkbox"
+								name="privacy"
+								required
+								checked={values.privacy === true}
+								class="mt-0.5 h-4 w-4 shrink-0 rounded border-[var(--site-line)] text-[var(--site-primary)] focus:ring-2 focus:ring-[var(--site-primary)]/30"
+							/>
+							<span>
+								{tr('form.privacy.pre')}<a
+									href={localePath(data.lang, '/privacy')}
+									class="font-semibold text-[var(--site-primary)] underline underline-offset-2"
+								>
+									{tr('form.privacy.link')}
+								</a>{tr('form.privacy.post')}
+							</span>
+						</label>
+						{#if errors.privacy}
+							<p class="mt-1.5 text-xs font-medium text-red-600">{tr('error.privacy')}</p>
+						{/if}
+					</div>
+
+					<div
+						class="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between"
 					>
-						{@html $_('contact.agree_text')}
-					</label>
-				</div>
-			</div>
-			{#if _error}
-				<div class="mb-2 text-xs text-center text-rose-500">
-					Error: {_error}
-				</div>
+						<p class="text-xs text-[var(--site-ink-soft)]">{tr('form.fields_hint')}</p>
+						<Button type="submit" icon="mdi:send-outline">{tr('form.submit')}</Button>
+					</div>
+				</form>
 			{/if}
-			<div>
-				<button
-					type="submit"
-					disabled={!dataForm.enabled}
-					class="enabled:hover:bg-custom-main-dark block w-full rounded-md bg-custom-main px-3.5 py-2.5 text-center text-sm font-semibold text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-custom-main disabled:bg-slate-400"
-					>{@html $_('contact.button')}</button
-				>
-			</div>
-		</form>
-	</div>
-{:else}
-	<div class="flex flex-col items-center justify-center w-full my-10">
-		<div class="text-5xl font-bold">
-			{@html $_('global.thank_you')}
 		</div>
-		<span class="mx-32 mt-20 text-xs text-center">
-			{@html $_('rental.confirm.help_0')}
-			<a
-				class="font-bold text-custom-main hover:underline"
-				href="tel:{$_('global.footer.phone')}"
-			>
-				{@html $_('global.footer.phone')}
-			</a>. <br />
-			{@html $_('rental.confirm.help_1')}
-		</span>
+
+		<!-- Datos de contacto y oficinas -->
+		<aside class="space-y-4">
+			<div class="site-card p-6">
+				<h2 class="site-h3">{tr('info.title')}</h2>
+
+				<ul class="mt-4 space-y-3 text-sm">
+					<li>
+						<a
+							href={BRAND.phoneHref}
+							class="flex items-center gap-2.5 font-semibold text-[var(--site-primary)] transition hover:underline"
+						>
+							<Icon icon="mdi:phone-outline" class="text-lg" />
+							{BRAND.phone}
+						</a>
+					</li>
+					<li>
+						<a
+							href={`mailto:${CONTACT_EMAIL}`}
+							class="flex items-center gap-2.5 font-semibold text-[var(--site-primary)] transition hover:underline"
+						>
+							<Icon icon="mdi:email-outline" class="text-lg" />
+							{CONTACT_EMAIL}
+						</a>
+					</li>
+					<li class="flex items-start gap-2.5 text-[var(--site-ink-soft)]">
+						<Icon icon="mdi:clock-outline" class="mt-0.5 text-lg shrink-0" />
+						<span>{tr('info.hours')}</span>
+					</li>
+				</ul>
+
+				{#if BRAND.social.length}
+					<div class="mt-5 border-t border-[var(--site-line)] pt-4">
+						<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--site-ink)]">
+							{tr('info.social')}
+						</p>
+						<div class="mt-2.5 flex items-center gap-2">
+							{#each BRAND.social as item}
+								<a
+									href={item.href}
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label={item.network}
+									class="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--site-line)] bg-white text-[var(--site-ink-soft)] transition hover:border-[var(--site-primary)] hover:text-[var(--site-primary)]"
+								>
+									<Icon icon={item.icon} class="text-lg" />
+								</a>
+							{/each}
+						</div>
+					</div>
+				{/if}
+			</div>
+
+			{#each BRAND.offices as office}
+				<div class="site-card p-6">
+					<p class="site-eyebrow">{tr('info.office')}</p>
+					<h3 class="site-h3 mt-1">{office.city}</h3>
+					<p class="mt-2 text-sm leading-relaxed text-[var(--site-ink-soft)]">
+						{#each office.lines as line, index}{line}{#if index < office.lines.length - 1}<br />{/if}{/each}
+					</p>
+				</div>
+			{/each}
+		</aside>
 	</div>
-{/if}
+</section>

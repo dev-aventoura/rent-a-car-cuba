@@ -1,0 +1,303 @@
+/**
+ * @file src/routes/(www)/[[lang]]/booking/+page.server.js
+ * @description Formulario de reserva y su acción de servidor.
+ *
+ * La acción hace las tres cosas que pide el negocio, en este orden:
+ *  1. crea la reserva en la API de DigiTour (que vuelve a cotizar el coche);
+ *  2. la guarda en Supabase para que el admin la vea en `site_rental` y el
+ *     cliente en `site_clients`;
+ *  3. envía el correo de confirmación con la plantilla del admin.
+ *
+ * Si el paso 1 falla, no se guarda ni se envía nada.
+ */
+
+import { error, fail, redirect } from '@sveltejs/kit';
+import { createBooking, getCar, isNotFound, DigitourError } from '$lib/server/digitour.js';
+import { createReference, saveBooking, EXTRA_CODES } from '$lib/server/bookings.js';
+import { sendBookingEmail } from '$lib/server/mailer.js';
+import { serverConfig } from '$lib/server/env.js';
+import { carPath, localePath } from '$lib/site/paths.js';
+import { findLocation, toBookingLocation } from '$lib/site/locations.js';
+import { isoDate, rentalDays } from '$lib/site/format.js';
+import { defaultSearch } from '$lib/site/site.js';
+
+const PICKUP_HOUR = '10:00';
+const DROPOFF_HOUR = '10:00';
+
+/**
+ * Lee y valida la búsqueda que llega por query string.
+ *
+ * @param {URL} url
+ */
+function readSearch(url) {
+	const fallback = defaultSearch();
+	const today = new Date().toISOString().slice(0, 10);
+
+	let from = isoDate(url.searchParams.get('from') || '') || fallback.from;
+	if (from < today) from = fallback.from;
+
+	let to = isoDate(url.searchParams.get('to') || '') || fallback.to;
+	if (to <= from) {
+		const value = new Date(`${from}T00:00:00Z`);
+		value.setUTCDate(value.getUTCDate() + 7);
+		to = value.toISOString().slice(0, 10);
+	}
+
+	return {
+		from,
+		to,
+		ptime: url.searchParams.get('ptime') || PICKUP_HOUR,
+		dtime: url.searchParams.get('dtime') || DROPOFF_HOUR,
+		pickup: url.searchParams.get('pickup') || fallback.pickup,
+		dropoff:
+			url.searchParams.get('dropoff') || url.searchParams.get('pickup') || fallback.dropoff
+	};
+}
+
+/** @type {import('./$types').PageServerLoad} */
+export const load = async ({ url, params }) => {
+	const lang = params.lang ?? 'es';
+	const slug = url.searchParams.get('car');
+
+	if (!slug) {
+		throw redirect(303, localePath(lang, '/rental'));
+	}
+
+	const search = readSearch(url);
+
+	/** @type {Awaited<ReturnType<typeof getCar>>} */
+	let car;
+	try {
+		car = await getCar(slug, { from: search.from, to: search.to });
+	} catch (cause) {
+		if (isNotFound(cause)) throw error(404, 'CAR_NOT_FOUND');
+		console.error('[booking] no se pudo cargar el coche:', cause?.message ?? cause);
+		throw error(502, 'CATALOG_UNAVAILABLE');
+	}
+
+	// Sin cotización para esas fechas no hay nada que reservar: al detalle.
+	if (car.quote?.available === false) {
+		throw redirect(303, carPath(lang, slug, search));
+	}
+
+	return {
+		lang,
+		slug,
+		search,
+		days: rentalDays(search.from, search.to),
+		product: car.product,
+		quote: car.quote,
+		rates: car.rates.filter((rate) => rate.covers !== false)
+	};
+};
+
+/** @param {FormDataEntryValue | null} value */
+const text = (value) => String(value ?? '').trim();
+
+/** Correo razonable sin ser exhaustivos: el definitivo lo valida la API. */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** @type {import('./$types').Actions} */
+export const actions = {
+	default: async ({ request, params, url }) => {
+		const lang = params.lang ?? 'es';
+		const form = await request.formData();
+
+		const values = {
+			car: text(form.get('car')),
+			from: text(form.get('from')),
+			to: text(form.get('to')),
+			ptime: text(form.get('ptime')) || PICKUP_HOUR,
+			dtime: text(form.get('dtime')) || DROPOFF_HOUR,
+			pickup: text(form.get('pickup')),
+			dropoff: text(form.get('dropoff')),
+			salutation: text(form.get('salutation')),
+			name: text(form.get('name')),
+			surname: text(form.get('surname')),
+			email: text(form.get('email')).toLowerCase(),
+			phone: text(form.get('phone')),
+			nationality: text(form.get('nationality')),
+			country: text(form.get('country')),
+			passport: text(form.get('passport')),
+			flight: text(form.get('flight')),
+			message: text(form.get('message')),
+			terms: form.get('terms') === 'on'
+		};
+
+		const extras = form
+			.getAll('extras')
+			.map((value) => text(value))
+			.filter((code) => EXTRA_CODES.includes(code));
+
+		/** @type {Record<string, string>} */
+		const errors = {};
+
+		if (!values.name) errors.name = 'required';
+		if (!values.surname) errors.surname = 'required';
+		if (!values.email) errors.email = 'required';
+		else if (!EMAIL_RE.test(values.email)) errors.email = 'invalid';
+		if (!values.phone) errors.phone = 'required';
+		if (!values.passport) errors.passport = 'required';
+		if (!values.terms) errors.terms = 'required';
+		if (!values.car) errors.car = 'missing';
+
+		if (Object.keys(errors).length > 0) {
+			return fail(400, { errors, values, extras, lang });
+		}
+
+		const search = {
+			from: values.from,
+			to: values.to,
+			pickup: values.pickup,
+			dropoff: values.dropoff
+		};
+		const days = rentalDays(search.from, search.to);
+		const reference = createReference();
+
+		// Modo de prueba: se simula todo el flujo sin crear reservas ni enviar correos.
+		if (serverConfig.dryRun) {
+			throw redirect(303, localePath(lang, `/booking/${reference}`));
+		}
+
+		/** @type {{ product: any, quote: any, rates: any[] }} */
+		let car;
+		try {
+			car = await getCar(values.car, { from: search.from, to: search.to });
+		} catch (cause) {
+			console.error('[booking] catálogo no disponible al reservar:', cause?.message ?? cause);
+			return fail(502, { errors: { form: 'generic' }, values, extras, lang });
+		}
+
+		const personal = {
+			salutation: values.salutation,
+			name: values.name,
+			surname: values.surname,
+			full_name: [values.salutation, values.name, values.surname].filter(Boolean).join(' '),
+			email: values.email,
+			phone: values.phone,
+			nationality: values.nationality,
+			country: values.country,
+			passport: values.passport,
+			flight: values.flight,
+			message: values.message,
+			address: '',
+			zipcode: '',
+			city: '',
+			birthdate: '',
+			age: null,
+			pickup_time: values.ptime,
+			dropoff_time: values.dtime,
+			language: lang,
+			currency: car.quote?.currency ?? 'USD'
+		};
+
+		const departure = findLocation(search.pickup);
+		const dropoff = findLocation(search.dropoff);
+
+		const specialRequests = [
+			values.message,
+			extras.length
+				? `Extras solicitados: ${extras.join(', ')}`
+				: '',
+			`Recogida: ${departure?.name ?? search.pickup}`,
+			`Devolución: ${dropoff?.name ?? search.dropoff}`
+		]
+			.filter(Boolean)
+			.join(' | ');
+
+		/** @type {any} */
+		let apiBooking;
+		try {
+			apiBooking = await createBooking({
+				product: values.car,
+				from: search.from,
+				to: search.to,
+				guests: { adults: 1, children: 0 },
+				customer: {
+					email: values.email,
+					first_name: values.name,
+					last_name: values.surname,
+					phone: values.phone || undefined,
+					nationality: values.nationality || undefined,
+					passport: values.passport || undefined
+				},
+				special_requests: specialRequests,
+				flight: values.flight || undefined,
+				reference,
+				pickup_location: departure?.name ?? search.pickup,
+				dropoff_location: dropoff?.name ?? search.dropoff
+			});
+		} catch (cause) {
+			if (cause instanceof DigitourError) {
+				console.error('[booking] la API rechazó la reserva:', cause.code, cause.message);
+				if (['not_available', 'unavailable', 'invalid_rooms', 'capacity_exceeded'].includes(cause.code)) {
+					return fail(409, { errors: { form: 'unavailable' }, values, extras, lang });
+				}
+				if (cause.status === 400) {
+					return fail(400, { errors: { form: 'generic' }, values, extras, lang });
+				}
+			} else {
+				console.error('[booking] error inesperado en la API:', cause);
+			}
+			return fail(502, { errors: { form: 'generic' }, values, extras, lang });
+		}
+
+		const quote = apiBooking?.booking?.price
+			? {
+					total: apiBooking.booking.price.total,
+					currency: apiBooking.booking.price.currency,
+					perUnitMin: car.quote?.perUnitMin
+				}
+			: car.quote;
+
+		const rate = car.rates.find((item) => item.covers !== false) ?? null;
+
+		const bookingForEmail = {
+			ref: reference,
+			code: values.car,
+			image: car.product.image ?? '',
+			price: quote?.total ?? '',
+			currency: quote?.currency ?? 'USD',
+			vendor: car.product.subtitle ?? '',
+			car_type: car.product.title ?? '',
+			trip_length: days,
+			start_date: search.from,
+			start_hour: values.ptime,
+			end_date: search.to,
+			end_hour: values.dtime,
+			trip_loc_departure: toBookingLocation(departure),
+			trip_loc_return: toBookingLocation(dropoff)
+		};
+
+		// La reserva ya existe en DigiTour: los fallos de aquí en adelante no
+		// deben impedir que el cliente vea su confirmación.
+		try {
+			await saveBooking({
+				reference,
+				search,
+				days,
+				product: car.product,
+				quote,
+				rate,
+				personal,
+				extras,
+				apiBooking
+			});
+		} catch (cause) {
+			console.error('[booking] no se pudo guardar en Supabase:', cause?.message ?? cause);
+		}
+
+		const mail = await sendBookingEmail({
+			to: values.email,
+			lang,
+			booking: bookingForEmail,
+			personal
+		});
+
+		if (!mail.sent) {
+			console.error('[booking] reserva', reference, 'creada sin correo de confirmación');
+		}
+
+		throw redirect(303, localePath(lang, `/booking/${reference}`));
+	}
+};

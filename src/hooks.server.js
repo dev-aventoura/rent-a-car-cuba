@@ -27,11 +27,10 @@ export async function handle({ event, resolve }) {
         })
     }
 
-    let lang = 'de';
-    if (event.url.pathname.includes("/es")) lang = 'es';
-    if (event.url.pathname.includes("/en")) lang = 'en';
+    // El idioma sale del primer segmento de la ruta; sin prefijo, español.
+    const segment = event.url.pathname.split('/').filter(Boolean)[0];
+    const lang = ['es', 'en', 'de'].includes(segment) ? segment : 'es';
 
-    // const response = await resolve(event, lang);
     return await resolve(event, {
         transformPageChunk: ({ html }) => html.replace('%lang%', lang)
     });

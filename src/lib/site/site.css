@@ -1,0 +1,193 @@
+/**
+ * Hoja de estilos del sitio público.
+ *
+ * Se importa solo desde el layout de (www): el admin conserva su propio
+ * `app.css` y su aspecto, tal como se pidió.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+	:root {
+		--site-ink: #0b1f2a;
+		--site-ink-soft: #38505c;
+		--site-paper: #ffffff;
+		--site-sand: #f7f3ec;
+		--site-line: #e6e1d8;
+		--site-primary: #0c5983;
+		--site-primary-dark: #083f5e;
+		--site-teal: #118ab2;
+		--site-coral: #ef476f;
+		--site-gold: #ffd166;
+	}
+
+	.site-body {
+		@apply bg-white text-[var(--site-ink)] antialiased;
+		font-family: 'Roboto', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	}
+
+	.site-body h1,
+	.site-body h2,
+	.site-body h3,
+	.site-body h4 {
+		font-size: inherit;
+		line-height: inherit;
+	}
+
+	/* Ancla para el header fijo. */
+	[id] {
+		scroll-margin-top: 6rem;
+	}
+}
+
+@layer components {
+	.site-container {
+		@apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+	}
+
+	.site-display {
+		@apply text-4xl font-black leading-[1.05] tracking-[-0.03em] sm:text-5xl lg:text-6xl;
+	}
+
+	.site-h1 {
+		@apply text-3xl font-extrabold leading-tight tracking-[-0.02em] sm:text-4xl;
+	}
+
+	.site-h2 {
+		@apply text-2xl font-extrabold leading-tight tracking-[-0.02em] sm:text-3xl;
+	}
+
+	.site-h3 {
+		@apply text-lg font-bold leading-snug;
+	}
+
+	.site-eyebrow {
+		@apply text-xs font-bold uppercase tracking-[0.18em] text-[var(--site-teal)];
+	}
+
+	.site-lead {
+		@apply text-base leading-relaxed text-[var(--site-ink-soft)] sm:text-lg;
+	}
+
+	.site-btn {
+		@apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition
+			focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2
+			disabled:cursor-not-allowed disabled:opacity-60;
+	}
+
+	.site-btn-primary {
+		@apply site-btn bg-[var(--site-primary)] text-white shadow-sm hover:bg-[var(--site-primary-dark)]
+			focus-visible:outline-[var(--site-primary)];
+	}
+
+	.site-btn-accent {
+		@apply site-btn bg-[var(--site-coral)] text-white shadow-sm hover:brightness-95
+			focus-visible:outline-[var(--site-coral)];
+	}
+
+	.site-btn-outline {
+		@apply site-btn border border-[var(--site-line)] bg-white text-[var(--site-ink)]
+			hover:border-[var(--site-primary)] hover:text-[var(--site-primary)];
+	}
+
+	.site-btn-ghost {
+		@apply site-btn text-[var(--site-ink)] hover:bg-black/5;
+	}
+
+	.site-btn-sm {
+		@apply px-4 py-2 text-xs;
+	}
+
+	.site-btn-lg {
+		@apply px-7 py-4 text-base;
+	}
+
+	.site-card {
+		@apply rounded-3xl border border-[var(--site-line)] bg-white shadow-[0_1px_2px_rgba(11,31,42,0.04)];
+	}
+
+	.site-card-hover {
+		@apply transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(11,31,42,0.35)];
+	}
+
+	.site-panel {
+		@apply rounded-2xl bg-[var(--site-sand)] p-5;
+	}
+
+	.site-label {
+		@apply mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--site-ink-soft)];
+	}
+
+	.site-input {
+		@apply w-full rounded-xl border border-[var(--site-line)] bg-white px-3.5 py-2.5 text-sm
+			text-[var(--site-ink)] shadow-sm outline-none transition placeholder:text-slate-400;
+	}
+
+	.site-input:focus {
+		border-color: var(--site-primary);
+		box-shadow: 0 0 0 3px rgb(12 89 131 / 0.16);
+	}
+
+	.site-select {
+		@apply site-input appearance-none pr-10;
+		background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2338505c' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+		background-repeat: no-repeat;
+		background-position: right 0.85rem center;
+		background-size: 18px 18px;
+	}
+
+	.site-textarea {
+		@apply site-input min-h-[96px] resize-y;
+	}
+
+	.site-chip {
+		@apply inline-flex items-center gap-1.5 rounded-full border border-[var(--site-line)] bg-white
+			px-3 py-1.5 text-xs font-medium text-[var(--site-ink-soft)];
+	}
+
+	.site-badge {
+		@apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide;
+	}
+
+	.site-divider {
+		@apply border-t border-[var(--site-line)];
+	}
+
+	.site-prose {
+		@apply text-[15px] leading-7 text-[var(--site-ink-soft)];
+	}
+
+	.site-prose h2 {
+		@apply site-h2 mt-10 mb-3 text-[var(--site-ink)];
+	}
+
+	.site-prose h3 {
+		@apply site-h3 mt-8 mb-2 text-[var(--site-ink)];
+	}
+
+	.site-prose p {
+		@apply my-3;
+	}
+
+	.site-prose ul {
+		@apply my-3 list-disc pl-5;
+	}
+
+	.site-prose a {
+		@apply font-semibold text-[var(--site-primary)] underline underline-offset-2;
+	}
+
+	.site-prose img {
+		@apply my-6 w-full rounded-2xl;
+	}
+}
+
+/* El mapa de Leaflet necesita altura explícita. */
+.site-map {
+	height: 520px;
+	width: 100%;
+	border-radius: 1.5rem;
+	overflow: hidden;
+}

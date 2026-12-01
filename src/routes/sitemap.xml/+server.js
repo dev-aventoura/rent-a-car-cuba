@@ -1,89 +1,64 @@
-export async function GET(events) {
-    let host = "https://rent-a-car-cuba.com";
-    // let host = events.url.origin;
-    let _links = [
-        '/rental',
-        '/contact',
-        '/help',
-        '/about',
-        '/legal',
-        '/privacy',
-        '/terms-of-use',
-    ]
-    let _result = "";
+/**
+ * @file src/routes/sitemap.xml/+server.js
+ * @description Sitemap del sitio público: páginas fijas en los tres idiomas y
+ * los coches que ahora mismo devuelve el catálogo de DigiTour.
+ */
 
-    _links.forEach(e => {
-        _result += `
-            <url>
-                <loc>${host}${e}</loc>
-                <xhtml:link rel="alternate" hreflang="es" href="${host}/es${e}"/>
-                <xhtml:link rel="alternate" hreflang="en" href="${host}/en${e}"/>
-            </url>
-        `
-    });
-    return new Response(
-        `
-		<?xml version="1.0" encoding="UTF-8" ?>
-		<urlset
-			xmlns="https://www.sitemaps.org/schemas/sitemap/0.9"
-			xmlns:xhtml="https://www.w3.org/1999/xhtml"
-			xmlns:mobile="https://www.google.com/schemas/sitemap-mobile/1.0"
-			xmlns:news="https://www.google.com/schemas/sitemap-news/0.9"
-			xmlns:image="https://www.google.com/schemas/sitemap-image/1.1"
-			xmlns:video="https://www.google.com/schemas/sitemap-video/1.1"
-		>
-            <url>
-                <loc>https://rent-a-car-cuba.com/</loc>
-                <xhtml:link rel="alternate" hreflang="es" href="https://rent-a-car-cuba.com/es"/>
-                <xhtml:link rel="alternate" hreflang="en" href="https://rent-a-car-cuba.com/en"/>
-                <changefreq>daily</changefreq>
-            </url>
-            
-            <!-- LINKS -->
-                    ${_result}
-            <!-- POSTS -->
-            
-		</urlset>`.trim(),
-        {
-            headers: {
-                'Content-Type': 'application/xml'
-            }
-        }
-    );
+import { searchCars } from '$lib/server/digitour.js';
+import { defaultSearch } from '$lib/site/site.js';
+
+const HOST = 'https://rent-a-car-cuba.com';
+const LANGS = ['es', 'en', 'de'];
+
+/** Rutas sin prefijo de idioma. */
+const STATIC_PATHS = ['/', '/rental', '/info', '/help', '/about', '/contact', '/legal', '/privacy', '/terms-of-use'];
+
+/**
+ * @param {string} path
+ * @param {number} [priority]
+ */
+function urlEntry(path, priority = 0.7) {
+	const alternates = LANGS.map(
+		(lang) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${HOST}/${lang}${path === '/' ? '' : path}"/>`
+	).join('\n');
+
+	return `  <url>
+    <loc>${HOST}${path === '/' ? '' : path}</loc>
+${alternates}
+    <xhtml:link rel="alternate" hreflang="x-default" href="${HOST}/es${path === '/' ? '' : path}"/>
+    <priority>${priority}</priority>
+  </url>`;
 }
 
-{/* <url>
-                <loc>https://rent-a-car-cuba.com/rental</loc>
-                <xhtml:link rel="alternate" hreflang="es" href="https://rent-a-car-cuba.com/es/rental"/>
-                <xhtml:link rel="alternate" hreflang="en" href="https://rent-a-car-cuba.com/en/rental"/>
-            </url>
-            <url>
-                <loc>https://rent-a-car-cuba.com/contact</loc>
-                <xhtml:link rel="alternate" hreflang="es" href="https://rent-a-car-cuba.com/es/contact"/>
-                <xhtml:link rel="alternate" hreflang="en" href="https://rent-a-car-cuba.com/en/contact"/>
-            </url>
-            <url>
-                <loc>https://rent-a-car-cuba.com/help</loc>
-                <xhtml:link rel="alternate" hreflang="es" href="https://rent-a-car-cuba.com/es/help"/>
-                <xhtml:link rel="alternate" hreflang="en" href="https://rent-a-car-cuba.com/en/help"/>
-            </url>
-            <url>
-                <loc>https://rent-a-car-cuba.com/about</loc>
-                <xhtml:link rel="alternate" hreflang="es" href="https://rent-a-car-cuba.com/es/about"/>
-                <xhtml:link rel="alternate" hreflang="en" href="https://rent-a-car-cuba.com/en/about"/>
-            </url>
-            <url>
-                <loc>https://rent-a-car-cuba.com/legal</loc>
-                <xhtml:link rel="alternate" hreflang="es" href="https://rent-a-car-cuba.com/es/legal"/>
-                <xhtml:link rel="alternate" hreflang="en" href="https://rent-a-car-cuba.com/en/legal"/>
-            </url>
-            <url>
-                <loc>https://rent-a-car-cuba.com/privacy</loc>
-                <xhtml:link rel="alternate" hreflang="es" href="https://rent-a-car-cuba.com/es/privacy"/>
-                <xhtml:link rel="alternate" hreflang="en" href="https://rent-a-car-cuba.com/en/privacy"/>
-            </url>
-            <url>
-                <loc>https://rent-a-car-cuba.com/terms-of-use</loc>
-                <xhtml:link rel="alternate" hreflang="es" href="https://rent-a-car-cuba.com/es/terms-of-use"/>
-                <xhtml:link rel="alternate" hreflang="en" href="https://rent-a-car-cuba.com/en/terms-of-use"/>
-            </url> */}
+export async function GET() {
+	/** @type {string[]} */
+	let cars = [];
+
+	try {
+		const search = defaultSearch();
+		const { rows } = await searchCars({ from: search.from, to: search.to, limit: 100 });
+		cars = rows.map((row) => row.slug);
+	} catch (error) {
+		// El sitemap no debe caerse porque la API esté de baja.
+		console.error('[sitemap] catálogo no disponible:', error?.message ?? error);
+	}
+
+	const entries = [
+		...STATIC_PATHS.map((path) => urlEntry(path, path === '/' ? 1 : 0.8)),
+		...cars.map((slug) => urlEntry(`/rental/${encodeURIComponent(slug)}`, 0.6))
+	];
+
+	const body = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="https://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="https://www.w3.org/1999/xhtml">
+${entries.join('\n')}
+</urlset>`;
+
+	return new Response(body, {
+		headers: {
+			'Content-Type': 'application/xml; charset=utf-8',
+			'Cache-Control': 'public, max-age=3600'
+		}
+	});
+}

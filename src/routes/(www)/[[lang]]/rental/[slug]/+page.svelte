@@ -1,0 +1,390 @@
+<script>
+	/**
+	 * Detalle del coche, con panel de reserva editable (fechas y puntos de
+	 * recogida) al estilo del catálogo de DigiTour.
+	 */
+	import Icon from '@iconify/svelte';
+	import { goto } from '$app/navigation';
+	import { t } from '$lib/site/i18n/index.js';
+	import { longDate, money, imageUrl, rentalDays } from '$lib/site/format.js';
+	import { findLocation, locationOptions } from '$lib/site/locations.js';
+	import { EXTRAS } from '$lib/site/extras.js';
+	import { bookingPath, localePath, rentalPath, carPath } from '$lib/site/paths.js';
+	import Button from '$lib/site/components/Button.svelte';
+	import Alert from '$lib/site/components/Alert.svelte';
+	import Combobox from '$lib/site/components/Combobox.svelte';
+	import DateRange from '$lib/site/components/DateRange.svelte';
+	import SelectField from '$lib/site/components/SelectField.svelte';
+
+	/** @type {{ lang: string, slug: string, search: any, days: number, product: any, quote: any, rates: any[] }} */
+	export let data;
+
+	$: tr = (key, vars) => t(lang, key, vars);
+	$: lang = data.lang;
+	$: currency = data.quote?.currency ?? data.product?.currency ?? 'USD';
+	$: available = data.quote?.available !== false;
+	$: perDay = data.quote?.perUnitMin ?? data.product?.price ?? null;
+	$: total = data.quote?.total ?? null;
+
+	// Estado editable del panel: se inicializa con la búsqueda que llega.
+	let from = data.search.from;
+	let to = data.search.to;
+	let pickup = data.search.pickup;
+	let dropoff = data.search.dropoff;
+	let pickupTime = '10:00';
+	let dropoffTime = '10:00';
+	/** En DigiTour la devolución en otro sitio es opcional: se muestra al marcarla. */
+	let differentLocation = data.search.pickup !== data.search.dropoff;
+
+	$: options = locationOptions(lang);
+	$: pickupLocation = findLocation(pickup);
+	$: dropoffLocation = findLocation(dropoff);
+	$: panelDays = from && to ? rentalDays(from, to) : data.days;
+	$: rate = data.rates[0] ?? null;
+	$: if (!differentLocation && dropoff !== pickup) dropoff = pickup;
+	$: dirty =
+		from !== data.search.from ||
+		to !== data.search.to ||
+		pickup !== data.search.pickup ||
+		dropoff !== data.search.dropoff;
+	$: bookingHref = bookingPath(lang, {
+		slug: data.slug,
+		from,
+		to,
+		pickup,
+		dropoff,
+		ptime: pickupTime,
+		dtime: dropoffTime
+	});
+
+	const TIME_OPTIONS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'].map(
+		(time) => ({ value: time, label: time })
+	);
+
+	const included = ['car.included.1', 'car.included.2', 'car.included.3', 'car.included.4'];
+	const conditions = [
+		'car.terms.insurance',
+		'car.terms.age',
+		'car.terms.fuel',
+		'car.terms.oneway',
+		'car.terms.license'
+	];
+
+	/** Vuelve a pedir el precio con las fechas y puntos elegidos. */
+	function refreshPrice() {
+		goto(carPath(lang, data.slug, { from, to, pickup, dropoff }), {
+			keepFocus: true,
+			noScroll: true,
+			replaceState: true
+		});
+	}
+</script>
+
+<svelte:head>
+	<title>{data.product.title} — Rent a Car Cuba</title>
+	<meta
+		name="description"
+		content={`${data.product.title}${data.product.subtitle ? ` · ${data.product.subtitle}` : ''} — ${money(perDay, currency)} ${tr('results.per_day')}`}
+	/>
+</svelte:head>
+
+<div class="border-b border-[var(--site-line)] bg-[var(--site-sand)]/60">
+	<div class="site-container py-6">
+		<nav class="flex items-center gap-1.5 text-xs text-[var(--site-ink-soft)]" aria-label="Migas de pan">
+			<a href={localePath(lang)} class="hover:text-[var(--site-primary)]">{tr('nav.home')}</a>
+			<Icon icon="mdi:chevron-right" class="text-sm" />
+			<a href={rentalPath(lang, data.search)} class="hover:text-[var(--site-primary)]">{tr('nav.cars')}</a>
+			<Icon icon="mdi:chevron-right" class="text-sm" />
+			<span class="truncate font-semibold text-[var(--site-ink)]">{data.product.title}</span>
+		</nav>
+
+		<div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+			<div>
+				{#if data.product.subtitle}
+					<span class="site-badge bg-white text-[var(--site-primary)] shadow-sm">
+						{data.product.subtitle}
+					</span>
+				{/if}
+				<h1 class="site-h1 mt-2">{data.product.title}</h1>
+			</div>
+
+			{#if available && perDay}
+				<div class="text-right">
+					<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--site-ink-soft)]">
+						{tr('results.from')}
+					</p>
+					<p class="text-3xl font-black leading-none text-[var(--site-primary)]">
+						{money(perDay, currency)}
+					</p>
+					<p class="text-xs text-[var(--site-ink-soft)]">{tr('results.per_day')}</p>
+				</div>
+			{/if}
+		</div>
+	</div>
+</div>
+
+<div class="site-container py-8">
+	<div class="grid gap-8 lg:grid-cols-[1.65fr_1fr] lg:items-start">
+		<div class="min-w-0">
+			<div class="overflow-hidden rounded-3xl bg-[var(--site-sand)] shadow-[0_30px_70px_-40px_rgba(11,31,42,0.55)]">
+				{#if data.product.image}
+					<img
+						src={imageUrl(data.product.image, 1400, 900)}
+						alt={data.product.title}
+						class="aspect-[16/10] w-full object-cover"
+					/>
+				{:else}
+					<div class="flex aspect-[16/10] items-center justify-center">
+						<Icon icon="mdi:car-side" class="text-6xl text-[var(--site-ink-soft)]/30" />
+					</div>
+				{/if}
+			</div>
+
+			{#if !available}
+				<div class="mt-5">
+					<Alert tone="warning">{data.quote?.reason || tr('results.unavailable')}</Alert>
+				</div>
+			{/if}
+
+			<!-- Tarifas -->
+			<section class="mt-10">
+				<p class="site-eyebrow">01</p>
+				<h2 class="site-h2 mt-1">{tr('car.rates.title')}</h2>
+				<p class="mt-1 text-sm text-[var(--site-ink-soft)]">{tr('car.rates.subtitle')}</p>
+
+				{#if data.rates.length}
+					<div class="mt-4 overflow-hidden rounded-2xl border border-[var(--site-line)]">
+						<table class="w-full text-left text-sm">
+							<thead class="bg-[var(--site-sand)] text-[10px] uppercase tracking-[0.1em] text-[var(--site-ink-soft)]">
+								<tr>
+									<th class="px-4 py-3 font-bold">{tr('car.rate.code')}</th>
+									<th class="hidden px-4 py-3 font-bold sm:table-cell">{tr('car.rate.days')}</th>
+									<th class="px-4 py-3 text-right font-bold">{tr('car.rate.per_day')}</th>
+									<th class="px-4 py-3 text-right font-bold">{tr('car.rate.total')}</th>
+								</tr>
+							</thead>
+							<tbody class="divide-y divide-[var(--site-line)] bg-white">
+								{#each data.rates as rate, index}
+									<tr class={index === 0 ? 'bg-[var(--site-primary)]/[0.03]' : ''}>
+										<td class="px-4 py-3">
+											<span class="font-bold">{rate.code}</span>
+											{#if index === 0}
+												<span class="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-700">
+													{tr('car.rate.best')}
+												</span>
+											{/if}
+											{#if rate.periodName}
+												<span class="block text-xs text-[var(--site-ink-soft)]">{rate.periodName}</span>
+											{/if}
+										</td>
+										<td class="hidden px-4 py-3 text-[var(--site-ink-soft)] sm:table-cell">
+											{rate.minDays}–{rate.maxDays}
+										</td>
+										<td class="px-4 py-3 text-right font-bold">{money(rate.perDay, rate.currency)}</td>
+										<td class="px-4 py-3 text-right text-[var(--site-ink-soft)]">
+											{rate.total ? money(rate.total, rate.currency) : '—'}
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{:else}
+					<div class="mt-4"><Alert tone="info">{tr('results.unavailable')}</Alert></div>
+				{/if}
+			</section>
+
+			<!-- Incluido -->
+			<section class="mt-10">
+				<p class="site-eyebrow">02</p>
+				<h2 class="site-h2 mt-1">{tr('car.included.title')}</h2>
+				<ul class="mt-4 grid gap-3 sm:grid-cols-2">
+					{#each included as key}
+						<li class="flex items-start gap-2 rounded-2xl bg-[var(--site-sand)]/70 p-3.5 text-sm text-[var(--site-ink)]">
+							<Icon icon="mdi:check-circle" class="mt-0.5 shrink-0 text-base text-emerald-600" />
+							{tr(key)}
+						</li>
+					{/each}
+				</ul>
+			</section>
+
+			<!-- Servicios adicionales -->
+			<section class="mt-10">
+				<p class="site-eyebrow">03</p>
+				<h2 class="site-h2 mt-1">{tr('booking.section.extras')}</h2>
+				<p class="mt-1 text-sm text-[var(--site-ink-soft)]">{tr('booking.extras.note')}</p>
+				<div class="mt-4 grid gap-3 sm:grid-cols-2">
+					{#each EXTRAS as extra}
+						<div class="flex items-start gap-3 rounded-2xl border border-[var(--site-line)] p-4">
+							<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--site-primary)]/10 text-[var(--site-primary)]">
+								<Icon icon={extra.icon} class="text-lg" />
+							</span>
+							<div class="min-w-0">
+								<p class="text-sm font-semibold">{extra.label[lang] ?? extra.label.es}</p>
+								<p class="mt-0.5 text-xs leading-relaxed text-[var(--site-ink-soft)]">
+									{extra.hint[lang] ?? extra.hint.es}
+								</p>
+							</div>
+						</div>
+					{/each}
+				</div>
+			</section>
+
+			<!-- Condiciones -->
+			<section class="mt-10">
+				<p class="site-eyebrow">04</p>
+				<h2 class="site-h2 mt-1">{tr('car.terms.title')}</h2>
+				<div class="mt-4 divide-y divide-[var(--site-line)] overflow-hidden rounded-2xl border border-[var(--site-line)]">
+					{#each conditions as key, index}
+						<details class="group bg-white" open={index === 0}>
+							<summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold transition hover:bg-[var(--site-sand)]/60">
+								{tr(`${key}.title`)}
+								<Icon icon="mdi:chevron-down" class="text-lg text-[var(--site-ink-soft)] transition group-open:rotate-180" />
+							</summary>
+							<p class="px-4 pb-4 text-sm leading-relaxed text-[var(--site-ink-soft)]">
+								{tr(`${key}.text`)}
+							</p>
+						</details>
+					{/each}
+				</div>
+				<p class="mt-3 text-xs text-[var(--site-ink-soft)]">{tr('car.notes')}</p>
+			</section>
+		</div>
+
+		<!-- Panel de reserva -->
+		<aside class="lg:sticky lg:top-24">
+			<div class="overflow-hidden rounded-3xl border border-[var(--site-line)] bg-white shadow-[0_28px_60px_-40px_rgba(11,31,42,0.6)]">
+				<div class="border-b border-[var(--site-line)] bg-[var(--site-sand)]/60 px-5 py-4">
+					<h2 class="text-base font-extrabold">{tr('car.summary.title')}</h2>
+				</div>
+
+				<div class="space-y-3 p-4">
+					<Combobox
+						name="panel-pickup"
+						label={tr('search.pickup')}
+						{lang}
+						bind:value={pickup}
+						options={options}
+						placeholder={tr('search.pickup')}
+					/>
+
+					<label class="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--site-ink-soft)]">
+						<input
+							type="checkbox"
+							class="h-3.5 w-3.5 rounded border-slate-300 text-[var(--site-primary)] focus:ring-[var(--site-primary)]"
+							bind:checked={differentLocation}
+						/>
+						{tr('car.summary.different')}
+					</label>
+
+					{#if differentLocation}
+						<Combobox
+							name="panel-dropoff"
+							label={tr('search.dropoff')}
+							{lang}
+							bind:value={dropoff}
+							options={options}
+							placeholder={tr('search.dropoff')}
+						/>
+					{/if}
+
+					<DateRange
+						{lang}
+						bind:from
+						bind:to
+						labelFrom={tr('search.from')}
+						labelTo={tr('search.to')}
+					/>
+
+					<div class="grid grid-cols-2 gap-2">
+						<SelectField
+							name="pickup-time"
+							label={tr('car.summary.pickup_time')}
+							options={TIME_OPTIONS}
+							bind:value={pickupTime}
+						/>
+						<SelectField
+							name="dropoff-time"
+							label={tr('car.summary.return_time')}
+							options={TIME_OPTIONS}
+							bind:value={dropoffTime}
+						/>
+					</div>
+
+					{#if dirty}
+						<button
+							type="button"
+							class="site-btn-outline site-btn-sm w-full"
+							on:click={refreshPrice}
+						>
+							<Icon icon="mdi:refresh" class="text-base" />
+							{tr('car.summary.refresh')}
+						</button>
+					{/if}
+
+					<div class="flex items-center gap-2 rounded-xl bg-[var(--site-primary)]/5 px-3 py-2 text-xs">
+						<Icon icon="mdi:calendar-range" class="shrink-0 text-base text-[var(--site-primary)]" />
+						<span class="font-bold text-[var(--site-primary)]">{panelDays} {tr('results.days')}</span>
+						<span class="truncate text-[var(--site-ink-soft)]">
+							{longDate(from, lang)} → {longDate(to, lang)}
+						</span>
+					</div>
+
+					<div class="space-y-2 rounded-2xl border border-[var(--site-line)] p-3">
+						<div class="flex items-start justify-between gap-2 text-sm">
+							<div class="min-w-0">
+								<p class="truncate font-semibold">{data.product.title}</p>
+								<p class="text-xs text-[var(--site-ink-soft)]">
+									{money(perDay, currency)} × {panelDays} {tr('results.days')}{#if rate}
+										· <span class="font-semibold">{rate.code}</span>
+									{/if}
+								</p>
+								{#if rate}
+									<p class="mt-0.5 text-[11px] text-[var(--site-ink-soft)]">
+										{tr('car.summary.minmax', { min: rate.minDays, max: rate.maxDays })}
+									</p>
+								{/if}
+							</div>
+							<span class="shrink-0 font-bold">
+								{available && total ? money(total, currency) : '—'}
+							</span>
+						</div>
+
+						<div class="flex justify-between border-t border-[var(--site-line)] pt-2 text-xs">
+							<span class="text-[var(--site-ink-soft)]">{tr('car.summary.avg_day')}</span>
+							<span class="font-semibold">{money(perDay, currency)}</span>
+						</div>
+
+						<div class="flex items-baseline justify-between gap-2 border-t border-[var(--site-line)] pt-2">
+							<span class="text-sm font-semibold">{tr('car.summary.total')}</span>
+							<span class="text-2xl font-black leading-none text-[var(--site-primary)]">
+								{available && total ? money(total, currency) : '—'}
+							</span>
+						</div>
+					</div>
+
+					{#if available}
+						<Button href={bookingHref} variant="accent" size="lg" fullWidth icon="mdi:lock-outline" iconPosition="left">
+							{tr('car.summary.book')} · {money(total, currency)}
+						</Button>
+					{:else}
+						<Button href={rentalPath(lang, { from, to, pickup, dropoff })} variant="outline" fullWidth>
+							{tr('results.modify')}
+						</Button>
+					{/if}
+
+					<div class="space-y-1 pt-1">
+						<p class="flex items-center justify-center gap-1.5 text-[11px] font-medium text-emerald-700">
+							<Icon icon="mdi:shield-check-outline" class="text-sm" />
+							{tr('car.summary.not_charged')}
+						</p>
+						<p class="flex items-center justify-center gap-1.5 text-[10px] text-[var(--site-ink-soft)]">
+							<Icon icon="mdi:lock-outline" class="text-xs" />
+							{tr('car.summary.secure')}
+						</p>
+					</div>
+				</div>
+			</div>
+		</aside>
+	</div>
+</div>

@@ -1,217 +1,268 @@
 <script>
-	import { site } from '$config/config';
-	import { _, locale } from '$language/i18n';
+	/**
+	 * Página «Quiénes somos»: presentación de avenTOURa, cifras, valores y
+	 * equipo de las oficinas de Friburgo y La Habana.
+	 */
 	import Icon from '@iconify/svelte';
-	import { onMount } from 'svelte';
-	import TinySlider from 'svelte-tiny-slider';
-	import { fade } from 'svelte/transition';
+	import Button from '$lib/site/components/Button.svelte';
+	import SectionHeading from '$lib/site/components/SectionHeading.svelte';
+	import Alert from '$lib/site/components/Alert.svelte';
+	import { localePath } from '$lib/site/paths.js';
+	import { BRAND } from '$lib/site/site.js';
+	import dict from '$lib/site/i18n/pages/about.js';
+	import heroImage from '$assets/media/RS19295_shutterstock_2159847269.jpg';
+	import storyImage from '$assets/media/Rotes_Auto_Strand_Gepaeck.jpg';
 
+	/** @type {{ lang: string, about: any, aboutLang: string, team: any[] }} */
 	export let data;
 
-	const generateUniqueRandomNumbers = (count, max) => {
-		const numbers = [];
-		while (numbers.length < count) {
-			const randomNumber = Math.floor(Math.random() * (max + 1));
-			if (!numbers.includes(randomNumber)) {
-				numbers.push(randomNumber);
-			}
+	const CONTACT_EMAIL = 'info@rent-a-car-cuba.com';
+
+	$: lang = data.lang ?? 'es';
+	$: page = dict[lang] ?? dict.es;
+	$: tr = (key) => page[key] ?? dict.es[key] ?? key;
+
+	$: team = data.team ?? [];
+	$: teamCount = (count) => tr('team.count').replaceAll('{count}', String(count));
+	$: offices = [
+		{
+			id: 'freiburg',
+			label: tr('team.office.freiburg'),
+			members: team.filter((m) => m.office === 'freiburg')
+		},
+		{
+			id: 'habana',
+			label: tr('team.office.habana'),
+			members: team.filter((m) => m.office === 'habana')
+		},
+		{
+			id: 'other',
+			label: '',
+			members: team.filter((m) => m.office !== 'freiburg' && m.office !== 'habana')
 		}
-		return numbers;
-	};
+	].filter((group) => group.members.length > 0);
 
-	let info = data.data._info,
-		team_members = data.data._team,
-		loading = true,
-		select_random = generateUniqueRandomNumbers(5, team_members.length - 1);
+	$: stats = tr('stats');
+	$: values = [
+		{ icon: 'mdi:handshake-outline', title: tr('values.1.title'), text: tr('values.1.text') },
+		{ icon: 'mdi:office-building-marker-outline', title: tr('values.2.title'), text: tr('values.2.text') },
+		{ icon: 'mdi:translate', title: tr('values.3.title'), text: tr('values.3.text') },
+		{ icon: 'mdi:road-variant', title: tr('values.4.title'), text: tr('values.4.text') }
+	];
 
-	onMount(async () => {
-		setTimeout(() => {
-			loading = false;
-		}, 1000);
-	});
+	// El contenido de la BD empieza con su propio <h1>; lo quitamos para no
+	// duplicar el título de la sección.
+	$: aboutHtml = data.about?.content
+		? String(data.about.content).replace(/^\s*<h1[^>]*>[\s\S]*?<\/h1>/i, '')
+		: '';
 </script>
 
-<!-- <h2 class="mx-32 mb-5 flex w-full text-2xl">About rent-a-car-cuba.com</h2> -->
-<section
-	class="mt-0 flex flex-col-reverse gap-4 p-5 text-sm sm:mx-10 sm:mt-0 sm:min-h-[35rem] sm:flex-row sm:items-center"
->
-	<div class="mt-5 sm:mt-0 sm:w-2/3">
-		{#if !loading}
-			<span
-				class="article"
-				transition:fade={{
-					duration: 500,
-					y: 100,
-					delay: 0,
-				}}
-			>
-				{@html info.filter((obj) => obj.language == $locale)[0].content}
-			</span>
-		{/if}
-	</div>
+<svelte:head>
+	<title>{tr('seo.title')}</title>
+	<meta name="description" content={tr('seo.description')} />
+</svelte:head>
 
+<!-- Héroe -->
+<section class="relative isolate overflow-hidden bg-[var(--site-ink)]">
 	<img
-		class="rounded-xl border shadow-xl shadow-gray-600 duration-500 sm:w-1/3"
-		alt="Aventoura Cuba"
-		src="https://majilpyhyrnscfrqujnn.supabase.co/storage/v1/object/public/static/media/upload/Articles/aventoura_cuba.jpg"
+		src={heroImage}
+		alt="Viajera fotografiando la costa de Cuba junto a un coche de alquiler"
+		class="absolute inset-0 h-full w-full object-cover opacity-55"
+		fetchpriority="high"
 	/>
+	<div class="absolute inset-0 bg-gradient-to-r from-[#04121b]/95 via-[#04121b]/75 to-[#04121b]/20"></div>
 
-	<!-- <div
-		class="relative flex sm:w-1/3 [&>*:nth-child(1)]:z-20 [&>*]:bg-white [&>*]:top-1/2 [&>:nth-child(1)]:-translate-y-1/2 [&>*:nth-child(4)]:left-32 [&>*:nth-child(4)]:-translate-y-[80%] [&>*:nth-child(3)]:translate-y-[30%] [&>*:nth-child(3)]:left-32 [&>*:nth-child(2)]:left-60 [&>*:nth-child(5)]:left-60 [&>*:nth-child(5)]:-translate-y-[120%]"
-	>
-		{#each select_random as o, i}
-			{#if !loading}
-			
-
-				<div
-					transition:fade={{
-						duration: 500,
-						y: 100,
-						delay: 200 + i * 100,
-					}}
-					class="group absolute flex aspect-[1/1.5] w-[150px] overflow-hidden rounded-lg border border-transparent duration-500 hover:z-50 hover:border-custom-main"
+	<div class="site-container relative z-10 py-16 sm:py-20 lg:py-24">
+		<div class="max-w-2xl text-white">
+			<p class="site-eyebrow !text-[var(--site-gold)]">{tr('hero.eyebrow')}</p>
+			<h1 class="site-display mt-3 text-white">{tr('hero.title')}</h1>
+			<p class="mt-5 text-base leading-relaxed text-white/85 sm:text-lg">{tr('hero.lead')}</p>
+			<div class="mt-8 flex flex-wrap items-center gap-3">
+				<Button href={localePath(lang, '/rental')} variant="primary" icon="mdi:car-side">
+					{tr('hero.cta')}
+				</Button>
+				<a
+					href={localePath(lang, '/contact')}
+					class="site-btn border border-white/30 text-white transition hover:bg-white/10"
 				>
-					<img
-						class="object-cover"
-						src={`${site.cloud}static/media/upload/_team/${team_members[o].media}`}
-						alt={team_members[o].name}
-					/>
-					<div
-						class="absolute bottom-0 flex h-8 w-full min-w-max items-center justify-center bg-black bg-opacity-30 text-xs text-white opacity-0 backdrop-blur-sm duration-500 group-hover:opacity-100"
-					>
-						{team_members[o].name}
-					</div>
-				</div>
-			{/if}
-		{/each}
-	</div> -->
+					<Icon icon="mdi:message-text-outline" class="text-lg" />
+					{tr('hero.cta_alt')}
+				</a>
+			</div>
+		</div>
+	</div>
 </section>
-<section class="mb-20 overflow-hidden bg-white py-8">
-	<div class="flex flex-col gap-10 px-4 sm:mx-auto">
-		<div class="relative -m-3 flex max-w-6xl flex-wrap sm:mx-auto">
-			<span class="mb-1 text-xl font-bold"
-				>{@html $_('static.about.office_freiburg')}</span
-			>
-			<TinySlider gap="1rem">
-				{#each team_members.filter((obj) => obj.office == 'freiburg') as a, i}
-					<div
-						class="group relative flex aspect-[1/2] h-[400px] cursor-pointer overflow-hidden rounded rounded-t-xl duration-300"
-					>
-						{#if a.media}
-							<img
-								src={`${site.cloud}static/media/upload/_team/${a.media}`}
-								class="object-cover object-center duration-1000 group-hover:rotate-2 group-hover:scale-[105%]"
-								alt="{a.name}'s Portrait"
-							/>
-						{:else}
-							<div
-								class="flex h-full w-full items-center justify-center bg-slate-200 text-slate-300 duration-1000 group-hover:rotate-2 group-hover:scale-[105%]"
-							>
-								<svg
-									xmlns="http://www.w3.org/2000/svg"
-									viewBox="0 0 24 24"
-								>
-									<path
-										fill="currentColor"
-										d="M12 4a4 4 0 0 1 4 4a4 4 0 0 1-4 4a4 4 0 0 1-4-4a4 4 0 0 1 4-4m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4"
-									/>
-								</svg>
-							</div>
-						{/if}
 
-						<div
-							class="bg-gradient-white absolute bottom-0 left-0 w-full bg-gradient-to-t from-white to-transparent p-2 px-4 pt-5"
-						>
-							<h3 class="text-lg font-semibold leading-snug">
-								{a.name}
-							</h3>
-							<p class="text-sm font-medium text-gray-600">
-								{a.position}
-							</p>
-						</div>
-					</div>
+<!-- Cifras -->
+<section class="site-container relative z-20 -mt-8 sm:-mt-10">
+	<dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+		{#each stats as stat}
+			<div class="site-card px-5 py-4">
+				<dd class="text-2xl font-black tracking-tight text-[var(--site-primary)]">{stat.value}</dd>
+				<dt class="mt-1 text-xs font-medium leading-snug text-[var(--site-ink-soft)]">{stat.label}</dt>
+			</div>
+		{/each}
+	</dl>
+</section>
+
+<!-- Presentación -->
+<section class="site-container py-16 sm:py-20">
+	<div class="grid gap-10 lg:grid-cols-[1.45fr_1fr] lg:items-start">
+		<div>
+			<SectionHeading eyebrow={tr('intro.eyebrow')} title={tr('intro.title')} />
+
+			{#if data.aboutLang !== lang}
+				<p class="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--site-ink-soft)]">
+					<Icon icon="mdi:translate" class="text-base" />
+					{data.aboutLang === 'en' ? 'EN' : data.aboutLang.toUpperCase()}
+				</p>
+			{/if}
+
+			{#if aboutHtml}
+				<div class="site-prose mt-5 [&_a]:break-words">{@html aboutHtml}</div>
+			{:else}
+				{#each tr('intro.fallback') as paragraph}
+					<p class="site-prose mt-3 leading-relaxed">{paragraph}</p>
 				{/each}
-				<svelte:fragment slot="controls" let:setIndex let:currentIndex>
-					<button
-						on:click={() => setIndex(currentIndex - 1)}
-						class="absolute top-1/2 -translate-y-1/2 opacity-30 duration-300 hover:scale-125 hover:opacity-100 sm:-left-5"
-					>
-						<Icon icon="mdi:chevron-left-circle" class="text-5xl" />
-					</button>
-					<button
-						on:click={() => setIndex(currentIndex + 1)}
-						class="absolute right-0 top-1/2 -translate-y-1/2 opacity-30 duration-300 hover:scale-125 hover:opacity-100 sm:-right-5"
-					>
-						<Icon
-							icon="mdi:chevron-right-circle"
-							class="text-5xl"
-						/>
-					</button>
-				</svelte:fragment>
-			</TinySlider>
+			{/if}
 		</div>
 
-		<div class="relative -m-3 flex max-w-6xl flex-wrap sm:mx-auto">
-			<span class="mb-1 text-xl font-bold"
-				>{@html $_('static.about.office_havana')}</span
-			>
-			<TinySlider gap="1rem">
-				{#each team_members.filter((obj) => obj.office == 'habana') as a, i}
-					<div
-						class="group relative flex aspect-[1/2] h-[400px] cursor-pointer overflow-hidden rounded rounded-t-xl duration-300"
-					>
-						{#if a.media}
-							<img
-								src={`${site.cloud}static/media/upload/_team/${a.media}`}
-								class="object-cover object-center duration-1000 group-hover:rotate-2 group-hover:scale-[105%]"
-								alt="{a.name}'s Portrait"
-							/>
-						{:else}
-							<div
-								class="flex h-full w-full items-center justify-center bg-slate-200 text-slate-300 duration-1000 group-hover:rotate-2 group-hover:scale-[105%]"
-							>
-								<svg
-									xmlns="http://www.w3.org/2000/svg"
-									viewBox="0 0 24 24"
-								>
-									<path
-										fill="currentColor"
-										d="M12 4a4 4 0 0 1 4 4a4 4 0 0 1-4 4a4 4 0 0 1-4-4a4 4 0 0 1 4-4m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4"
-									/>
-								</svg>
-							</div>
-						{/if}
+		<aside class="space-y-4">
+			<img
+				src={storyImage}
+				alt="Maleta y coche de alquiler en una playa de Cuba"
+				class="aspect-[4/3] w-full rounded-3xl border border-[var(--site-line)] object-cover shadow-sm"
+				loading="lazy"
+			/>
+			<div class="site-panel">
+				<p class="site-eyebrow">{BRAND.parent}</p>
+				<p class="mt-2 text-sm leading-relaxed text-[var(--site-ink)]">{tr('contact.lead')}</p>
+				<a
+					href={BRAND.phoneHref}
+					class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[var(--site-primary)]"
+				>
+					<Icon icon="mdi:phone-outline" class="text-lg" />
+					{BRAND.phone}
+				</a>
+				<a
+					href={`mailto:${CONTACT_EMAIL}`}
+					class="mt-2 flex items-center gap-2 text-sm font-semibold text-[var(--site-ink-soft)] hover:text-[var(--site-primary)]"
+				>
+					<Icon icon="mdi:email-outline" class="text-lg" />
+					{CONTACT_EMAIL}
+				</a>
+			</div>
+		</aside>
+	</div>
+</section>
 
-						<div
-							class="bg-gradient-white absolute bottom-0 left-0 w-full bg-gradient-to-t from-white to-transparent p-2 px-4 pt-5"
-						>
-							<h3 class="text-lg font-semibold leading-snug">
-								{a.name}
-							</h3>
-							<p class="text-sm font-medium text-gray-600">
-								{a.position}
-							</p>
-						</div>
+<!-- Valores -->
+<section class="bg-[var(--site-sand)] py-16 sm:py-20">
+	<div class="site-container">
+		<SectionHeading eyebrow={tr('values.eyebrow')} title={tr('values.title')} subtitle={tr('values.lead')} />
+
+		<div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			{#each values as value}
+				<div class="site-card h-full p-6">
+					<div
+						class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--site-primary)]/10 text-[var(--site-primary)]"
+					>
+						<Icon icon={value.icon} class="text-2xl" />
 					</div>
-				{/each}
-				<svelte:fragment slot="controls" let:setIndex let:currentIndex>
-					<button
-						on:click={() => setIndex(currentIndex - 1)}
-						class="absolute top-1/2 -translate-y-1/2 opacity-30 duration-300 hover:scale-125 hover:opacity-100 sm:-left-5"
+					<h3 class="site-h3 mt-4">{value.title}</h3>
+					<p class="mt-2 text-sm leading-relaxed text-[var(--site-ink-soft)]">{value.text}</p>
+				</div>
+			{/each}
+		</div>
+	</div>
+</section>
+
+<!-- Equipo -->
+<section class="site-container py-16 sm:py-20">
+	<SectionHeading eyebrow={tr('team.eyebrow')} title={tr('team.title')} subtitle={tr('team.lead')} />
+
+	{#if offices.length === 0}
+		<div class="mt-8"><Alert tone="info">{tr('team.empty')}</Alert></div>
+	{:else}
+		{#each offices as office}
+			<div class="mt-12 first:mt-8">
+				<div class="flex items-center gap-3">
+					<h3 class="site-h3">{office.label}</h3>
+					<span class="site-chip">{teamCount(office.members.length)}</span>
+				</div>
+
+				<div class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+					{#each office.members as member}
+						<article class="site-card site-card-hover group h-full overflow-hidden">
+							<div class="aspect-[4/5] overflow-hidden bg-[var(--site-sand)]">
+								{#if member.image}
+									<img
+										src={member.image}
+										alt={`${member.name} — ${member.position ?? ''}`}
+										class="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
+										loading="lazy"
+									/>
+								{:else}
+									<div class="flex h-full w-full items-center justify-center text-[var(--site-ink-soft)]">
+										<Icon icon="mdi:account-outline" class="text-6xl opacity-40" />
+									</div>
+								{/if}
+							</div>
+							<div class="p-4 sm:p-5">
+								<h4 class="text-sm font-bold leading-snug text-[var(--site-ink)] sm:text-base">
+									{member.name}
+								</h4>
+								<p class="mt-1 text-xs leading-relaxed text-[var(--site-ink-soft)] sm:text-sm">
+									{member.position}
+								</p>
+							</div>
+						</article>
+					{/each}
+				</div>
+			</div>
+		{/each}
+	{/if}
+</section>
+
+<!-- Contacto -->
+<section class="site-container pb-4">
+	<div class="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+		<div class="rounded-3xl bg-[var(--site-ink)] p-7 text-white sm:p-10">
+			<p class="site-eyebrow !text-[var(--site-gold)]">{tr('contact.eyebrow')}</p>
+			<h2 class="site-h2 mt-2 text-white">{tr('contact.title')}</h2>
+			<p class="mt-3 max-w-lg text-sm leading-relaxed text-white/80 sm:text-base">
+				{tr('contact.lead')}
+			</p>
+			<div class="mt-7 flex flex-wrap items-center gap-3">
+				<a href={BRAND.phoneHref} class="site-btn bg-white text-[var(--site-primary)] hover:bg-white/90">
+					<Icon icon="mdi:phone-outline" class="text-lg" />
+					{BRAND.phone}
+				</a>
+				<a
+					href={`mailto:${CONTACT_EMAIL}`}
+					class="site-btn border border-white/30 text-white hover:bg-white/10"
+				>
+					<Icon icon="mdi:email-outline" class="text-lg" />
+					{tr('contact.button')}
+				</a>
+			</div>
+			<p class="mt-5 text-xs text-white/60">{tr('contact.hours')}</p>
+		</div>
+
+		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+			{#each BRAND.offices as office}
+				<div class="site-card flex h-full flex-col p-6">
+					<div
+						class="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--site-primary)]/10 text-[var(--site-primary)]"
 					>
-						<Icon icon="mdi:chevron-left-circle" class="text-5xl" />
-					</button>
-					<button
-						on:click={() => setIndex(currentIndex + 1)}
-						class="absolute right-0 top-1/2 -translate-y-1/2 opacity-30 duration-300 hover:scale-125 hover:opacity-100 sm:-right-5"
-					>
-						<Icon
-							icon="mdi:chevron-right-circle"
-							class="text-5xl"
-						/>
-					</button>
-				</svelte:fragment>
-			</TinySlider>
+						<Icon icon="mdi:map-marker-outline" class="text-xl" />
+					</div>
+					<h3 class="site-h3 mt-3">{office.city}</h3>
+					<p class="mt-1 text-sm leading-relaxed text-[var(--site-ink-soft)]">
+						{#each office.lines as line, index}{line}{#if index < office.lines.length - 1}<br />{/if}{/each}
+					</p>
+				</div>
+			{/each}
 		</div>
 	</div>
 </section>
