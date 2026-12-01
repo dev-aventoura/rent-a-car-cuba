@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: 
+Disallow: /admin/
+Disallow: /user
+Disallow: /rental/
+Sitemap: https://rent-a-car-cuba.com/sitemap.xml

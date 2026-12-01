@@ -1,0 +1,50 @@
+* {
+	/* background: rgb(0 100 0 / 0.1) !important; */
+	font-family: 'Roboto', sans-serif;
+
+	--cc-btn-primary-bg: #457b9d;
+	--cc-btn-primary-border-color: var(--cc-btn-primary-bg);
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+	.font-condensed {
+		font-stretch: condensed;
+	}
+
+	h1 {
+		font-size: 3rem !important;
+		line-height: 3rem !important;
+	}
+
+	h2 {
+		font-size: 2rem !important;
+		line-height: 3rem !important;
+	}
+}
+
+.stickyy {
+	position: -webkit-sticky; /* Safari & IE */
+	position: sticky;
+	top: 0;
+	z-index: 1;
+}
+
+.article a {
+	@apply text-custom-main font-bold;
+}
+
+.article a:hover {
+	@apply underline;
+}
+
+.article li {
+	@apply list-disc;
+}
+
+.article img {
+	@apply rounded-xl shadow-xl border-2;
+}

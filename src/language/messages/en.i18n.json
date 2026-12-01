@@ -1,0 +1,70 @@
+{
+	"global.site.title": "Rent a car Cuba",
+
+	"global.header.menu.rental": "rental",
+	"global.header.menu.articles": "information",
+	"global.header.menu.more_articles": "more articles",
+	"global.header.menu.about": "about",
+	"global.header.menu.help": "FAQ",
+
+	"global.user.login": "login",
+	"global.user.login.banner": "Sign in to get better deals and faster checkout",
+	"global.user.signup": "signup",
+
+	"global.header.subtitle": "an <strong>avenTOURa</strong> service",
+	"global.header.welcome_message": "Find the Car for your Cuba Journey",
+	"global.header.powered_by": "Powered by",
+
+	"global.header.travel.departure": "pickup",
+	"global.header.travel.return": "return location",
+	"global.header.travel.round_trip": "round trip?",
+	"global.header.travel.combobox_placeholder": "City, location or airport",
+	"global.header.travel.combobox_24hours": "24 Hours Service",
+	"global.header.travel.pickup_date": "Pick Up Date & Time",
+	"global.header.travel.return_date": "Return Date & Time",
+	"global.header.travel.driver_age": "Driver age between 25 and 75 years?",
+	"global.header.travel.driver_set_age": "Set drivers age",
+	"global.header.travel.driver_set_placeholder": "Drivers age?",
+	"global.header.travel.driver_tooltip": "Additional charges may apply for drivers under 25 or over 75. Please select the age of the main driver at the time of rental so that we can show you suitable offers.",
+
+	"global.header.travel.search_button": "search",
+
+	"global.footer.message": "Rent-a-car-cuba is a service from the Freiburg tour operator avenTOURa for car rental bookings in Cuba.",
+	"global.footer.phone": "+49 761-211699-0",
+	"global.footer.address": "avenTOURa GmbH <br> Rehlingstraße 17 79100 Freiburg Alemania",
+	"global.footer.copy": "avenTOURa. All rights reserved",
+	"global.footer.scroll_top": "Scroll to top",
+
+	"global.footer.category.services": "Services",
+	"global.footer.category.information": "Information",
+	"global.footer.category.website": "Website",
+
+	"global.footer.newsletter.message": "Get updates from us",
+	"global.footer.newsletter.placeholder": "Enter your email",
+	"global.footer.newsletter.button": "Subscribe",
+
+	"global.footer.legal.privacy": "Privacy Policy",
+	"global.footer.legal.terms_of_use": "Terms & Conditions",
+
+	"rental.rentals_found": "rentals found",
+	"rental.rentals_from_filter": "from filters",
+
+	"rental.order.message": "Sort by:",
+	"rental.order.best": "Best",
+	"rental.order.price_low": "Price Low",
+	"rental.order.price_high": "Price High",
+
+	"rental.category.vehicle_type": "Vehicle type",
+	"rental.category.price_range": "Price range",
+	"rental.category.capacity": "Capacity",
+	"rental.category.capacity.adult": "Adult passengers",
+	"rental.category.capacity.luggage": "Luggage",
+	"rental.category.car_options": "Car options",
+
+	"rental.listings.similar": "or similar type",
+	"rental.listings.days_total": "days total",
+	"rental.listings.per_day": "per day",
+
+	"error.503.title": "503 Service Unavailable",
+	"error.503.message": "Internal Database Access Timeout, we cannot access our internal database, try again later or refresh the browser."
+}
