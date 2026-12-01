@@ -74,7 +74,14 @@
 <!-- Buscador solapado -->
 <section class="relative z-20 -mt-20 sm:-mt-24">
 	<div class="site-container">
-		<SearchBar lang={data.lang} from={search.from} to={search.to} pickup={search.pickup} dropoff={search.dropoff} />
+		<SearchBar
+			lang={data.lang}
+			from={search.from}
+			to={search.to}
+			pickup={search.pickup}
+			dropoff={search.dropoff}
+			localities={data.localities}
+		/>
 	</div>
 </section>
 

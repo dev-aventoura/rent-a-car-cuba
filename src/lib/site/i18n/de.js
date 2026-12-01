@@ -33,6 +33,8 @@ export default {
 	'search.pickup': 'Abholung',
 	'search.dropoff': 'Rückgabe',
 	'search.same': 'Rückgabe am selben Ort',
+	'search.different_return': 'Rückgabe an einem anderen Ort',
+	'search.dates': 'Mietzeitraum',
 	'search.from': 'Abholdatum',
 	'search.to': 'Rückgabedatum',
 	'search.submit': 'Autos suchen',

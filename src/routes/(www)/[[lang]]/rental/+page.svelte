@@ -3,7 +3,6 @@
 	import Icon from '@iconify/svelte';
 	import { t } from '$lib/site/i18n/index.js';
 	import { longDate, money, rentalDays } from '$lib/site/format.js';
-	import { locationLabel } from '$lib/site/locations.js';
 	import { rentalPath } from '$lib/site/paths.js';
 	import SearchBar from '$lib/site/components/SearchBar.svelte';
 	import CarCard from '$lib/site/components/CarCard.svelte';
@@ -48,8 +47,14 @@
 		<div class="mt-4 flex flex-wrap items-center gap-2">
 			<span class="site-chip">
 				<Icon icon="mdi:map-marker-outline" class="text-base text-[var(--site-primary)]" />
-				{locationLabel(search.pickup)}
+				{data.pickupName}
 			</span>
+			{#if !data.samePlace}
+				<span class="site-chip">
+					<Icon icon="mdi:map-marker-check-outline" class="text-base text-[var(--site-primary)]" />
+					{data.dropoffName}
+				</span>
+			{/if}
 			<span class="site-chip">
 				<Icon icon="mdi:calendar-arrow-right" class="text-base text-[var(--site-primary)]" />
 				{longDate(search.from, data.lang)}
@@ -72,7 +77,8 @@
 					from={search.from}
 					to={search.to}
 					pickup={search.pickup}
-					dropoff={search.dropoff}
+					dropoff={data.samePlace ? search.pickup : search.dropoff}
+					localities={data.localities}
 				/>
 			</div>
 		{/if}

@@ -13,46 +13,17 @@
 
 import { error, fail, redirect } from '@sveltejs/kit';
 import { createBooking, getCar, isNotFound, DigitourError } from '$lib/server/digitour.js';
+import { loadLocalities } from '$lib/server/localities.js';
 import { createReference, saveBooking, EXTRA_CODES } from '$lib/server/bookings.js';
 import { sendBookingEmail } from '$lib/server/mailer.js';
 import { serverConfig } from '$lib/server/env.js';
 import { carPath, localePath } from '$lib/site/paths.js';
-import { findLocation, toBookingLocation } from '$lib/site/locations.js';
-import { isoDate, rentalDays } from '$lib/site/format.js';
-import { defaultSearch } from '$lib/site/site.js';
+import { readSearch as readLocalitySearch, searchIds } from '$lib/site/search.js';
+import { findLocality, toBookingLocation, localityName } from '$lib/site/localities.js';
+import { rentalDays } from '$lib/site/format.js';
 
 const PICKUP_HOUR = '10:00';
 const DROPOFF_HOUR = '10:00';
-
-/**
- * Lee y valida la búsqueda que llega por query string.
- *
- * @param {URL} url
- */
-function readSearch(url) {
-	const fallback = defaultSearch();
-	const today = new Date().toISOString().slice(0, 10);
-
-	let from = isoDate(url.searchParams.get('from') || '') || fallback.from;
-	if (from < today) from = fallback.from;
-
-	let to = isoDate(url.searchParams.get('to') || '') || fallback.to;
-	if (to <= from) {
-		const value = new Date(`${from}T00:00:00Z`);
-		value.setUTCDate(value.getUTCDate() + 7);
-		to = value.toISOString().slice(0, 10);
-	}
-
-	return {
-		from,
-		to,
-		ptime: url.searchParams.get('ptime') || PICKUP_HOUR,
-		dtime: url.searchParams.get('dtime') || DROPOFF_HOUR,
-		pickup: url.searchParams.get('pickup') || fallback.pickup,
-		dropoff:
-			url.searchParams.get('dropoff') || url.searchParams.get('pickup') || fallback.dropoff
-	};
-}
 
 /** @type {import('./$types').PageServerLoad} */
 export const load = async ({ url, params }) => {
@@ -63,7 +34,20 @@ export const load = async ({ url, params }) => {
 		throw redirect(303, localePath(lang, '/rental'));
 	}
 
-	const search = readSearch(url);
+	/** @type {any[]} */
+	let localities = [];
+	try {
+		localities = await loadLocalities();
+	} catch (cause) {
+		console.error('[booking] localidades no disponibles:', cause?.message ?? cause);
+	}
+
+	const resolved = readLocalitySearch(url, localities);
+	const search = {
+		...searchIds(resolved),
+		ptime: resolved.ptime,
+		dtime: resolved.dtime
+	};
 
 	/** @type {Awaited<ReturnType<typeof getCar>>} */
 	let car;
@@ -84,6 +68,9 @@ export const load = async ({ url, params }) => {
 		lang,
 		slug,
 		search,
+		pickupName: localityName(resolved.pickup, lang),
+		dropoffName: localityName(resolved.dropoff, lang),
+		samePlace: (resolved.pickup?.id ?? null) === (resolved.dropoff?.id ?? null),
 		days: rentalDays(search.from, search.to),
 		product: car.product,
 		quote: car.quote,
@@ -191,16 +178,27 @@ export const actions = {
 			currency: car.quote?.currency ?? 'USD'
 		};
 
-		const departure = findLocation(search.pickup);
-		const dropoff = findLocation(search.dropoff);
+		/** @type {any[]} */
+		let localities = [];
+		try {
+			localities = await loadLocalities();
+		} catch (cause) {
+			console.error('[booking] localidades no disponibles al reservar:', cause?.message ?? cause);
+			return fail(502, { errors: { form: 'generic' }, values, extras, lang });
+		}
+
+		const departureLocality = findLocality(localities, values.pickup);
+		const dropoffLocality = findLocality(localities, values.dropoff) ?? departureLocality;
+		const departure = toBookingLocation(departureLocality, lang);
+		const dropoff = toBookingLocation(dropoffLocality, lang);
 
 		const specialRequests = [
 			values.message,
 			extras.length
 				? `Extras solicitados: ${extras.join(', ')}`
 				: '',
-			`Recogida: ${departure?.name ?? search.pickup}`,
-			`Devolución: ${dropoff?.name ?? search.dropoff}`
+			`Recogida: ${departure?.Name ?? values.pickup}`,
+			`Devolución: ${dropoff?.Name ?? values.dropoff}`
 		]
 			.filter(Boolean)
 			.join(' | ');
@@ -224,8 +222,8 @@ export const actions = {
 				special_requests: specialRequests,
 				flight: values.flight || undefined,
 				reference,
-				pickup_location: departure?.name ?? search.pickup,
-				dropoff_location: dropoff?.name ?? search.dropoff
+				pickup_location: departure?.Name ?? values.pickup,
+				dropoff_location: dropoff?.Name ?? values.dropoff
 			});
 		} catch (cause) {
 			if (cause instanceof DigitourError) {
@@ -265,8 +263,8 @@ export const actions = {
 			start_hour: values.ptime,
 			end_date: search.to,
 			end_hour: values.dtime,
-			trip_loc_departure: toBookingLocation(departure),
-			trip_loc_return: toBookingLocation(dropoff)
+			trip_loc_departure: departure,
+			trip_loc_return: dropoff
 		};
 
 		// La reserva ya existe en DigiTour: los fallos de aquí en adelante no
@@ -281,7 +279,9 @@ export const actions = {
 				rate,
 				personal,
 				extras,
-				apiBooking
+				apiBooking,
+				departure,
+				dropoff
 			});
 		} catch (cause) {
 			console.error('[booking] no se pudo guardar en Supabase:', cause?.message ?? cause);

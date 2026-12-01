@@ -7,7 +7,7 @@
 	import { goto } from '$app/navigation';
 	import { t } from '$lib/site/i18n/index.js';
 	import { longDate, money, imageUrl, rentalDays } from '$lib/site/format.js';
-	import { findLocation, locationOptions } from '$lib/site/locations.js';
+	import { findLocality, localityOptions } from '$lib/site/localities.js';
 	import { EXTRAS } from '$lib/site/extras.js';
 	import { bookingPath, localePath, rentalPath, carPath } from '$lib/site/paths.js';
 	import Button from '$lib/site/components/Button.svelte';
@@ -15,8 +15,9 @@
 	import Combobox from '$lib/site/components/Combobox.svelte';
 	import DateRange from '$lib/site/components/DateRange.svelte';
 	import SelectField from '$lib/site/components/SelectField.svelte';
+	import Toggle from '$lib/site/components/Toggle.svelte';
 
-	/** @type {{ lang: string, slug: string, search: any, days: number, product: any, quote: any, rates: any[] }} */
+	/** @type {{ lang: string, slug: string, localities: any[], search: any, samePlace: boolean, days: number, product: any, quote: any, rates: any[] }} */
 	export let data;
 
 	$: tr = (key, vars) => t(lang, key, vars);
@@ -33,12 +34,13 @@
 	let dropoff = data.search.dropoff;
 	let pickupTime = '10:00';
 	let dropoffTime = '10:00';
-	/** En DigiTour la devolución en otro sitio es opcional: se muestra al marcarla. */
-	let differentLocation = data.search.pickup !== data.search.dropoff;
+	/** La devolución en otro sitio es opcional: se muestra al activarla. */
+	let differentLocation = !data.samePlace;
 
-	$: options = locationOptions(lang);
-	$: pickupLocation = findLocation(pickup);
-	$: dropoffLocation = findLocation(dropoff);
+	$: pickupOptions = localityOptions(data.localities, lang, 'pickup');
+	$: dropoffOptions = localityOptions(data.localities, lang, 'dropoff');
+	$: pickupLocation = findLocality(data.localities, pickup);
+	$: dropoffLocation = findLocality(data.localities, dropoff);
 	$: panelDays = from && to ? rentalDays(from, to) : data.days;
 	$: rate = data.rates[0] ?? null;
 	$: if (!differentLocation && dropoff !== pickup) dropoff = pickup;
@@ -264,18 +266,18 @@
 						label={tr('search.pickup')}
 						{lang}
 						bind:value={pickup}
-						options={options}
+						options={pickupOptions}
 						placeholder={tr('search.pickup')}
 					/>
 
-					<label class="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--site-ink-soft)]">
-						<input
-							type="checkbox"
-							class="h-3.5 w-3.5 rounded border-slate-300 text-[var(--site-primary)] focus:ring-[var(--site-primary)]"
-							bind:checked={differentLocation}
-						/>
-						{tr('car.summary.different')}
-					</label>
+					<Toggle
+						checked={differentLocation}
+						label={tr('car.summary.different')}
+						on:change={(event) => {
+							differentLocation = event.detail;
+							if (!differentLocation) dropoff = pickup;
+						}}
+					/>
 
 					{#if differentLocation}
 						<Combobox
@@ -283,18 +285,12 @@
 							label={tr('search.dropoff')}
 							{lang}
 							bind:value={dropoff}
-							options={options}
+							options={dropoffOptions}
 							placeholder={tr('search.dropoff')}
 						/>
 					{/if}
 
-					<DateRange
-						{lang}
-						bind:from
-						bind:to
-						labelFrom={tr('search.from')}
-						labelTo={tr('search.to')}
-					/>
+					<DateRange {lang} bind:from bind:to layout="single" label={tr('search.dates')} />
 
 					<div class="grid grid-cols-2 gap-2">
 						<SelectField

@@ -3,7 +3,6 @@
 	import Icon from '@iconify/svelte';
 	import { t } from '$lib/site/i18n/index.js';
 	import { longDate, money } from '$lib/site/format.js';
-	import { findLocation } from '$lib/site/locations.js';
 	import { EXTRAS } from '$lib/site/extras.js';
 	import { carPath } from '$lib/site/paths.js';
 	import Button from '$lib/site/components/Button.svelte';
@@ -21,8 +20,8 @@
 	$: tr = (key, vars) => t(data.lang, key, vars);
 	$: lang = data.lang;
 	$: search = data.search;
-	$: pickup = findLocation(search.pickup);
-	$: dropoff = findLocation(search.dropoff);
+	$: pickupName = data.pickupName;
+	$: dropoffName = data.dropoffName;
 	$: currency = data.quote?.currency ?? data.product?.currency ?? 'USD';
 	$: total = data.quote?.total ?? null;
 	$: perDay = data.quote?.perUnitMin ?? data.product?.price ?? null;
@@ -295,11 +294,11 @@
 					<div class="mt-4 space-y-2 border-t border-[var(--site-line)] pt-4 text-xs text-[var(--site-ink-soft)]">
 						<p class="flex items-start gap-1.5">
 							<Icon icon="mdi:map-marker-outline" class="mt-0.5 shrink-0 text-base" />
-							{pickup?.name}
+							{pickupName}
 						</p>
 						<p class="flex items-start gap-1.5">
 							<Icon icon="mdi:map-marker-check-outline" class="mt-0.5 shrink-0 text-base" />
-							{dropoff?.name}
+							{dropoffName}
 						</p>
 					</div>
 

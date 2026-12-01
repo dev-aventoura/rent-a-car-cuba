@@ -43,6 +43,20 @@ Navegador ──▶ SvelteKit (SSR) ──▶ API DigiTour v1   (coches, tarifas
 
 Idiomas: `es`, `en`, `de`, con `hreflang` y canonical en todas las páginas.
 
+### Buscador
+
+- **Punto de recogida** y, solo si se activa el interruptor *«Devolver en otro lugar»*,
+  punto de devolución. Ambos salen de `GET /localities` (API): se deduplican por
+  nombre + destino (el catálogo trae una fila por proveedor), se agrupan por destino y
+  se pueden buscar por nombre, ciudad, dirección o proveedor.
+- **Fechas**: un único campo abre el calendario de **easepick** en modo rango
+  (`12 dic 2026 – 19 dic 2026`). Los valores ISO viajan en inputs ocultos, así que el
+  formulario GET funciona sin JavaScript.
+- Los puntos viajan como **id de localidad** (`?pickup=2059&dropoff=2059`); el servidor
+  los resuelve y cae al aeropuerto de La Habana si el enlace no es válido.
+- Si la API de localidades falla, el buscador usa la lista curada de
+  `src/lib/site/locations.js` para no quedarse sin selector.
+
 ---
 
 ## Puesta en marcha

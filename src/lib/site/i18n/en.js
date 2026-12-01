@@ -33,6 +33,8 @@ export default {
 	'search.pickup': 'Pick-up',
 	'search.dropoff': 'Drop-off',
 	'search.same': 'Return to the same place',
+	'search.different_return': 'Return to a different place',
+	'search.dates': 'Rental dates',
 	'search.from': 'Pick-up date',
 	'search.to': 'Drop-off date',
 	'search.submit': 'Search cars',

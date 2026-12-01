@@ -2,48 +2,30 @@
  * @file src/routes/(www)/[[lang]]/rental/+page.server.js
  * @description Listado de coches con su precio real para el rango de fechas.
  *
- * Toda la cotización ocurre en la API de DigiTour; aquí solo se ordena y se
- * valida la búsqueda. Si la API falla, la página sigue viva con `error` para
- * que el usuario pueda reintentar.
+ * Toda la cotización ocurre en la API de DigiTour; aquí solo se resuelve la
+ * búsqueda (fechas + localidades), se ordena y se valida. Si la API falla, la
+ * página sigue viva con `error` para que el usuario pueda reintentar.
  */
 
 import { searchCars } from '$lib/server/digitour.js';
-import { defaultSearch } from '$lib/site/site.js';
-import { isoDate, rentalDays } from '$lib/site/format.js';
-
-/**
- * Valida y normaliza la búsqueda de la query string.
- *
- * @param {URL} url
- */
-function readSearch(url) {
-	const fallback = defaultSearch();
-
-	let from = isoDate(url.searchParams.get('from') || '');
-	let to = isoDate(url.searchParams.get('to') || '');
-
-	// Fechas inválidas o en el pasado: se vuelve al rango por defecto.
-	const today = new Date().toISOString().slice(0, 10);
-	if (!from || from < today) from = fallback.from;
-	if (!to || to <= from) to = addDays(from, 7);
-
-	const pickup = url.searchParams.get('pickup') || fallback.pickup;
-	const dropoff = url.searchParams.get('dropoff') || pickup;
-
-	return { from, to, pickup, dropoff };
-}
-
-/** @param {string} date @param {number} days */
-function addDays(date, days) {
-	const value = new Date(`${date}T00:00:00Z`);
-	value.setUTCDate(value.getUTCDate() + days);
-	return value.toISOString().slice(0, 10);
-}
+import { loadLocalities } from '$lib/server/localities.js';
+import { readSearch, searchIds } from '$lib/site/search.js';
+import { localityName } from '$lib/site/localities.js';
+import { rentalDays } from '$lib/site/format.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export const load = async ({ url, params }) => {
 	const lang = params.lang ?? 'es';
-	const search = readSearch(url);
+
+	/** @type {any[]} */
+	let localities = [];
+	try {
+		localities = await loadLocalities();
+	} catch (error) {
+		console.error('[rental] localidades no disponibles:', error?.message ?? error);
+	}
+
+	const search = readSearch(url, localities);
 	const days = rentalDays(search.from, search.to);
 
 	/** @type {any[]} */
@@ -76,7 +58,11 @@ export const load = async ({ url, params }) => {
 
 	return {
 		lang,
-		search,
+		localities,
+		search: searchIds(search),
+		pickupName: localityName(search.pickup, lang),
+		dropoffName: localityName(search.dropoff, lang),
+		samePlace: (search.pickup?.id ?? null) === (search.dropoff?.id ?? null),
 		days,
 		cars,
 		error,

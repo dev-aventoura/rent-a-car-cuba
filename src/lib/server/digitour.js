@@ -196,3 +196,57 @@ export async function getCar(slug, { from, to }) {
 export async function createBooking(payload) {
 	return request('/bookings', { method: 'POST', body: { type: 'cars', ...payload }, retries: 1 });
 }
+
+/** Tamaño de página que acepta la API. */
+const PAGE_SIZE = 100;
+
+/**
+ * Recorre todas las páginas de un listado paginado.
+ *
+ * @param {string} path
+ * @param {string} key Nombre del array en la respuesta (`localities`).
+ * @param {Record<string, unknown>} [query]
+ * @returns {Promise<any[]>}
+ */
+async function paginate(path, key, query = {}) {
+	const first = await request(path, {
+		query: { ...query, limit: PAGE_SIZE, offset: 0 },
+		cacheMs: CATALOG_TTL_MS
+	});
+
+	const rows = [...(first?.[key] ?? [])];
+	const total = Number(first?.pagination?.total ?? rows.length);
+
+	for (let offset = PAGE_SIZE; offset < total; offset += PAGE_SIZE) {
+		const page = await request(path, {
+			query: { ...query, limit: PAGE_SIZE, offset },
+			cacheMs: CATALOG_TTL_MS
+		});
+		rows.push(...(page?.[key] ?? []));
+	}
+
+	return rows;
+}
+
+/**
+ * Puntos de recogida y devolución del catálogo (aeropuertos, hoteles y
+ * oficinas), con su destino, dirección, proveedor y horario.
+ *
+ * El mismo punto puede venir repetido, una fila por proveedor; la web deduplica
+ * al construir el selector.
+ *
+ * @returns {Promise<any[]>}
+ */
+export async function listLocalities() {
+	return paginate('/localities', 'localities', { active: 'true' });
+}
+
+/**
+ * Catálogo de destinos (ciudades, aeropuertos y países) para agrupar los
+ * puntos de recogida y traducir códigos a nombres.
+ *
+ * @returns {Promise<any[]>}
+ */
+export async function listDestinations() {
+	return paginate('/destinations', 'destinations', { active: 'true' });
+}

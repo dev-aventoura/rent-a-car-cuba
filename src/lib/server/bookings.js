@@ -14,7 +14,6 @@
  */
 
 import { query, queryOne } from './db.js';
-import { toBookingLocation, findLocation } from '$lib/site/locations.js';
 import { EXTRAS, findExtra } from '$lib/site/extras.js';
 
 /**
@@ -114,7 +113,9 @@ async function upsertClient(personal) {
  *   rate: { code?: string, perDay?: number } | null,
  *   personal: Record<string, any>,
  *   extras: string[],
- *   apiBooking: any
+ *   apiBooking: any,
+ *   departure: Record<string, any> | null,
+ *   dropoff: Record<string, any> | null
  * }} input
  */
 async function insertRental({
@@ -126,11 +127,10 @@ async function insertRental({
 	rate,
 	personal,
 	extras,
-	apiBooking
+	apiBooking,
+	departure,
+	dropoff
 }) {
-	const departure = toBookingLocation(findLocation(search.pickup));
-	const dropoff = toBookingLocation(findLocation(search.dropoff));
-
 	const currency = quote?.currency ?? 'USD';
 	const price = quote?.total ?? null;
 

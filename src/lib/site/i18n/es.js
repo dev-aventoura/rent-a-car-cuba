@@ -34,6 +34,8 @@ export default {
 	'search.pickup': 'Recogida',
 	'search.dropoff': 'Devolución',
 	'search.same': 'Devolver en el mismo lugar',
+	'search.different_return': 'Devolver en otro lugar',
+	'search.dates': 'Fechas del alquiler',
 	'search.from': 'Fecha de recogida',
 	'search.to': 'Fecha de devolución',
 	'search.submit': 'Buscar coches',

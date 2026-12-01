@@ -6,14 +6,31 @@
  */
 
 import { searchCars } from '$lib/server/digitour.js';
+import { loadLocalities } from '$lib/server/localities.js';
 import { query } from '$lib/server/db.js';
 import { defaultSearch } from '$lib/site/site.js';
+import { defaultLocality } from '$lib/site/localities.js';
 import { rentalDays } from '$lib/site/format.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export const load = async ({ params }) => {
 	const lang = params.lang ?? 'es';
-	const search = defaultSearch();
+	const fallback = defaultSearch();
+
+	/** @type {any[]} */
+	let localities = [];
+	try {
+		localities = await loadLocalities();
+	} catch (error) {
+		console.error('[home] localidades no disponibles:', error?.message ?? error);
+	}
+
+	const pickup = defaultLocality(localities);
+	const search = {
+		...fallback,
+		pickup: pickup ? String(pickup.id) : '',
+		dropoff: pickup ? String(pickup.id) : ''
+	};
 	const days = rentalDays(search.from, search.to);
 
 	/** @type {any[]} */
@@ -67,6 +84,7 @@ export const load = async ({ params }) => {
 
 	return {
 		search,
+		localities,
 		days,
 		featured,
 		apiError,

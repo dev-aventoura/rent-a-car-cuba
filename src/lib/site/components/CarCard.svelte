@@ -24,13 +24,13 @@
 <article
 	class="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-[var(--site-line)] bg-white transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_-32px_rgba(11,31,42,0.45)]"
 >
-	<a href={href} class="relative block aspect-[4/3] overflow-hidden bg-[var(--site-sand)]">
+	<a href={href} class="relative block aspect-[16/9] overflow-hidden bg-[var(--site-sand)]">
 		{#if car.image}
 			<img
-				src={imageUrl(car.image, 720, 540)}
+				src={imageUrl(car.image, 720, 405)}
 				alt={car.title}
 				loading="lazy"
-				class="h-full w-full object-cover transition duration-700 group-hover:scale-[1.06]"
+				class="h-full w-full object-cover transition duration-700 group-hover:scale-[1.05]"
 			/>
 		{:else}
 			<div class="flex h-full items-center justify-center text-[var(--site-ink-soft)]">

@@ -41,18 +41,27 @@ export function money(amount, currency = 'USD') {
 /**
  * Fecha legible: `vie, 5 dic 2026`.
  *
+ * Las fechas ISO sin hora se interpretan a mediodía local para que no se
+ * desplacen un día al renderizar en zonas al oeste de UTC.
+ *
  * @param {string | Date | null | undefined} value
  * @param {string} [lang]
  */
 export function longDate(value, lang = 'es') {
 	if (!value) return '—';
+	const input =
+		typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+			? `${value}T12:00:00`
+			: value;
+	const date = new Date(input);
+	if (Number.isNaN(date.getTime())) return '—';
 	const locale = { es: 'es-ES', en: 'en-GB', de: 'de-DE' }[lang] ?? 'es-ES';
 	return new Intl.DateTimeFormat(locale, {
 		weekday: 'short',
 		day: 'numeric',
 		month: 'short',
 		year: 'numeric'
-	}).format(new Date(value));
+	}).format(date);
 }
 
 /**
