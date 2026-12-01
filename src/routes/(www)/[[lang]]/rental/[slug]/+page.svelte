@@ -42,7 +42,18 @@
 	$: pickupLocation = findLocality(data.localities, pickup);
 	$: dropoffLocation = findLocality(data.localities, dropoff);
 	$: panelDays = from && to ? rentalDays(from, to) : data.days;
-	$: rate = data.rates[0] ?? null;
+	/**
+	 * Solo se enseña una tarifa: la más barata que cubre el rango pedido. La API
+	 * devuelve todas las que aplican (por código y tramo de días) y el total ya
+	 * viene cotizado por ella, así que aquí solo se elige la mejor.
+	 */
+	$: bestRate =
+		[...data.rates].sort((a, b) => {
+			const totalA = a.total ?? (a.perDay ?? 0) * panelDays;
+			const totalB = b.total ?? (b.perDay ?? 0) * panelDays;
+			return totalA - totalB;
+		})[0] ?? null;
+	$: rate = bestRate;
 	$: if (!differentLocation && dropoff !== pickup) dropoff = pickup;
 	$: dirty =
 		from !== data.search.from ||
@@ -148,48 +159,51 @@
 				</div>
 			{/if}
 
-			<!-- Tarifas -->
+			<!-- Tarifa aplicada -->
 			<section class="mt-10">
 				<p class="site-eyebrow">01</p>
-				<h2 class="site-h2 mt-1">{tr('car.rates.title')}</h2>
+				<h2 class="site-h2 mt-1">{tr('car.rate.applied')}</h2>
 				<p class="mt-1 text-sm text-[var(--site-ink-soft)]">{tr('car.rates.subtitle')}</p>
 
-				{#if data.rates.length}
-					<div class="mt-4 overflow-hidden rounded-2xl border border-[var(--site-line)]">
-						<table class="w-full text-left text-sm">
-							<thead class="bg-[var(--site-sand)] text-[10px] uppercase tracking-[0.1em] text-[var(--site-ink-soft)]">
-								<tr>
-									<th class="px-4 py-3 font-bold">{tr('car.rate.code')}</th>
-									<th class="hidden px-4 py-3 font-bold sm:table-cell">{tr('car.rate.days')}</th>
-									<th class="px-4 py-3 text-right font-bold">{tr('car.rate.per_day')}</th>
-									<th class="px-4 py-3 text-right font-bold">{tr('car.rate.total')}</th>
-								</tr>
-							</thead>
-							<tbody class="divide-y divide-[var(--site-line)] bg-white">
-								{#each data.rates as rate, index}
-									<tr class={index === 0 ? 'bg-[var(--site-primary)]/[0.03]' : ''}>
-										<td class="px-4 py-3">
-											<span class="font-bold">{rate.code}</span>
-											{#if index === 0}
-												<span class="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-700">
-													{tr('car.rate.best')}
-												</span>
-											{/if}
-											{#if rate.periodName}
-												<span class="block text-xs text-[var(--site-ink-soft)]">{rate.periodName}</span>
-											{/if}
-										</td>
-										<td class="hidden px-4 py-3 text-[var(--site-ink-soft)] sm:table-cell">
-											{rate.minDays}–{rate.maxDays}
-										</td>
-										<td class="px-4 py-3 text-right font-bold">{money(rate.perDay, rate.currency)}</td>
-										<td class="px-4 py-3 text-right text-[var(--site-ink-soft)]">
-											{rate.total ? money(rate.total, rate.currency) : '—'}
-										</td>
-									</tr>
-								{/each}
-							</tbody>
-						</table>
+				{#if bestRate}
+					<div
+						class="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--site-line)] bg-white p-5"
+					>
+						<div class="flex min-w-0 items-center gap-3">
+							<span
+								class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--site-primary)]/10 text-[var(--site-primary)]"
+							>
+								<Icon icon="mdi:tag-outline" class="text-xl" />
+							</span>
+							<div class="min-w-0">
+								<p class="flex flex-wrap items-center gap-2 text-sm font-bold">
+									<span class="truncate">{tr('car.rate.code')} {bestRate.code}</span>
+									<span
+										class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-700"
+									>
+										{tr('car.rate.best')}
+									</span>
+								</p>
+								<p class="mt-0.5 text-xs leading-relaxed text-[var(--site-ink-soft)]">
+									{#if bestRate.periodName}{bestRate.periodName} · {/if}{tr('car.summary.minmax', {
+										min: bestRate.minDays,
+										max: bestRate.maxDays
+									})}
+								</p>
+							</div>
+						</div>
+
+						<div class="shrink-0 text-right">
+							<p class="text-xl font-extrabold leading-none text-[var(--site-primary)]">
+								{money(bestRate.perDay, bestRate.currency)}
+							</p>
+							<p class="text-[11px] text-[var(--site-ink-soft)]">{tr('results.per_day')}</p>
+							{#if bestRate.total}
+								<p class="mt-1 text-xs font-semibold text-[var(--site-ink)]">
+									{tr('car.rate.total')}: {money(bestRate.total, bestRate.currency)}
+								</p>
+							{/if}
+						</div>
 					</div>
 				{:else}
 					<div class="mt-4"><Alert tone="info">{tr('results.unavailable')}</Alert></div>

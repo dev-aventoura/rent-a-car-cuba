@@ -122,6 +122,7 @@ export default {
 	'car.notes':
 		'The supplier confirms the final amount when handing over the car. A credit card and a valid driving licence are required.',
 	'car.rate.best': 'Best price',
+	'car.rate.applied': 'Rate applied',
 	'car.summary.refresh': 'Update price',
 	'car.summary.different': 'Choose a different return location',
 	'car.summary.pickup_time': 'Pick-up time',

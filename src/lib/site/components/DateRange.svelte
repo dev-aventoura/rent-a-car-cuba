@@ -100,7 +100,7 @@
 	$: combined = fromText && toText ? `${fromText} – ${toText}` : fromText || toText;
 
 	async function init() {
-		const { easepick } = await import('@easepick/bundle');
+		const { easepick, RangePlugin, LockPlugin } = await import('@easepick/bundle');
 
 		const options = {
 			element: layout === 'single' ? singleEl : startEl,
@@ -111,6 +111,9 @@
 			zIndex: 80,
 			readonly: true,
 			autoApply: true,
+			// Hay que pasar las clases: los nombres en texto solo funcionan si el
+			// bundle registra los plugins en el objeto global, y aquí no lo hace.
+			plugins: [RangePlugin, LockPlugin],
 			RangePlugin:
 				layout === 'single'
 					? { delimiter: ' – ', tooltip: true, tooltipNumber: (numDays) => numDays }

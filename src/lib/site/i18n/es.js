@@ -123,6 +123,7 @@ export default {
 	'car.notes':
 		'El importe final lo confirma el proveedor al entregar el coche. Se requiere tarjeta de crédito y carné de conducir válido.',
 	'car.rate.best': 'Mejor precio',
+	'car.rate.applied': 'Tarifa aplicada',
 	'car.summary.refresh': 'Actualizar precio',
 	'car.summary.different': 'Devolver en otro lugar',
 	'car.summary.pickup_time': 'Hora de recogida',

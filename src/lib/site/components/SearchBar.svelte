@@ -2,10 +2,10 @@
 	/**
 	 * Buscador de coches.
 	 *
-	 * Punto de recogida, punto de devolución (oculto hasta que se activa el
-	 * interruptor) y un único campo de fechas que abre el calendario de rango.
-	 * Envía un GET a /{lang}/rental con `from`, `to`, `pickup` y `dropoff`
-	 * (ids de localidad de la API), así que el resultado es compartible.
+	 * Estructura de "pill" segmentada: recogida, devolución (solo si se activa el
+	 * interruptor) y fechas, con una barra inferior integrada para el interruptor
+	 * y el aviso de precio final. Envía un GET a /{lang}/rental con `from`, `to`,
+	 * `pickup` y `dropoff` (ids de localidad de la API).
 	 */
 	import Icon from '@iconify/svelte';
 	import { t } from '$lib/site/i18n/index.js';
@@ -49,62 +49,72 @@
 	method="GET"
 	action={localePath(lang, '/rental')}
 	class={variant === 'hero'
-		? 'rounded-[26px] border border-white/60 bg-white/95 p-2 shadow-[0_40px_90px_-40px_rgba(4,18,27,0.75)] backdrop-blur'
-		: 'site-card p-2'}
+		? 'rounded-[30px] border border-white/60 bg-white/95 p-1.5 shadow-[0_40px_90px_-40px_rgba(4,18,27,0.8)] backdrop-blur lg:w-fit lg:max-w-full'
+		: 'site-card p-1.5 lg:w-fit lg:max-w-full'}
 >
-	<div
-		class={`grid items-stretch gap-1 lg:divide-x lg:divide-[var(--site-line)] ${
-			differentDropoff ? 'lg:grid-cols-[1.1fr_1.1fr_1.35fr_auto]' : 'lg:grid-cols-[1.15fr_1.45fr_auto]'
-		}`}
-	>
-		<Combobox
-			name="pickup"
-			label={tr('search.pickup')}
-			{lang}
-			bind:value={pickup}
-			options={pickupOptions}
-			placeholder={tr('search.pickup')}
-			variant="bare"
-			icon="mdi:map-marker-outline"
-		/>
+	<div class="flex flex-col lg:flex-row lg:items-stretch">
+		<div class="min-w-0 lg:w-[420px] lg:shrink-0">
+			<Combobox
+				name="pickup"
+				label={tr('search.pickup')}
+				{lang}
+				bind:value={pickup}
+				options={pickupOptions}
+				placeholder={tr('search.pickup')}
+				variant="bare"
+				icon="mdi:map-marker-outline"
+			/>
+		</div>
 
 		{#if differentDropoff}
-			<Combobox
-				name="dropoff"
-				label={tr('search.dropoff')}
-				{lang}
-				bind:value={dropoff}
-				options={dropoffOptions}
-				placeholder={tr('search.dropoff')}
-				variant="bare"
-				icon="mdi:map-marker-check-outline"
-			/>
+			<span class="mx-3 h-px bg-[var(--site-line)] lg:mx-0 lg:my-4 lg:h-auto lg:w-px" aria-hidden="true"></span>
+
+			<div class="min-w-0 lg:w-[340px] lg:shrink-0">
+				<Combobox
+					name="dropoff"
+					label={tr('search.dropoff')}
+					{lang}
+					bind:value={dropoff}
+					options={dropoffOptions}
+					placeholder={tr('search.dropoff')}
+					variant="bare"
+					icon="mdi:map-marker-check-outline"
+				/>
+			</div>
 		{/if}
 
-		<DateRange
-			{lang}
-			bind:from
-			bind:to
-			layout="single"
-			variant="bare"
-			label={tr('search.dates')}
-			hint={days > 0 ? `${days} ${tr('results.days')}` : ''}
-		/>
+		<span class="mx-3 h-px bg-[var(--site-line)] lg:mx-0 lg:my-4 lg:h-auto lg:w-px" aria-hidden="true"></span>
 
-		<button
-			type="submit"
-			class="m-1 flex items-center justify-center gap-2 rounded-2xl bg-[var(--site-primary)] px-6 py-4 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--site-primary-dark)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-primary)]"
-		>
-			<Icon icon="mdi:magnify" class="text-xl" />
-			{tr('search.submit')}
-		</button>
+		<div class="min-w-0 lg:w-[300px] lg:shrink-0">
+			<DateRange
+				{lang}
+				bind:from
+				bind:to
+				layout="single"
+				variant="bare"
+				label={tr('search.dates')}
+				hint={days > 0 ? `${days} ${tr('results.days')}` : ''}
+			/>
+		</div>
+
+		<div class="p-1.5 lg:flex lg:items-center lg:pl-2">
+			<button
+				type="submit"
+				class="flex w-full items-center justify-center gap-2 rounded-[22px] bg-[var(--site-primary)] px-6 py-4 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--site-primary-dark)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-primary)] lg:w-auto"
+			>
+				<Icon icon="mdi:magnify" class="text-xl" />
+				{tr('search.submit')}
+			</button>
+		</div>
 	</div>
 
-	<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pb-2 pt-1">
+	<div
+		class="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[24px] bg-[var(--site-sand)] px-4 py-2.5"
+	>
 		<Toggle checked={differentDropoff} label={tr('search.different_return')} on:change={onToggle} />
 
 		{#if variant === 'hero'}
-			<span class="hidden items-center gap-1.5 text-[11px] text-[var(--site-ink-soft)] sm:flex">
+			<span class="flex items-center gap-1.5 text-[11px] font-medium text-[var(--site-ink-soft)]">
 				<Icon icon="mdi:shield-check-outline" class="text-sm text-emerald-600" />
 				{tr('search.note')}
 			</span>

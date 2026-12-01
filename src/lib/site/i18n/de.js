@@ -122,6 +122,7 @@ export default {
 	'car.notes':
 		'Den Endbetrag bestätigt der Anbieter bei der Übergabe. Kreditkarte und gültiger Führerschein sind erforderlich.',
 	'car.rate.best': 'Bester Preis',
+	'car.rate.applied': 'Angewandter Tarif',
 	'car.summary.refresh': 'Preis aktualisieren',
 	'car.summary.different': 'Anderen Rückgabeort wählen',
 	'car.summary.pickup_time': 'Abholzeit',

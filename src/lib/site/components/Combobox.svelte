@@ -120,7 +120,7 @@
 		type="button"
 		bind:this={trigger}
 		class={variant === 'bare'
-			? 'group flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition hover:bg-[var(--site-sand)]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-primary)]/25'
+			? 'group flex h-full w-full items-start gap-3 rounded-[22px] px-4 py-3 text-left transition hover:bg-[var(--site-sand)]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-primary)]/25'
 			: 'flex w-full items-center justify-between gap-2 rounded-xl border border-[var(--site-line)] bg-white px-3.5 py-2.5 text-left shadow-sm transition hover:border-[var(--site-primary)]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-primary)]/30'}
 		class:cursor-not-allowed={disabled}
 		class:opacity-60={disabled}
@@ -135,7 +135,7 @@
 			<Icon
 				icon={icon}
 				class={variant === 'bare'
-					? 'shrink-0 text-xl text-[var(--site-primary)]'
+					? 'mt-0.5 shrink-0 text-xl text-[var(--site-primary)]'
 					: 'shrink-0 text-lg text-[var(--site-primary)]'}
 			/>
 			{#if variant === 'bare'}
@@ -144,10 +144,10 @@
 						{label}
 					</span>
 					{#if selected}
-						<span class="block truncate text-[15px] font-semibold leading-tight">
+						<span class="line-clamp-2 text-[15px] font-semibold leading-snug">
 							{selected.label}
 						</span>
-						<span class="block truncate text-[11px] leading-tight text-[var(--site-ink-soft)]">
+						<span class="mt-0.5 block truncate text-[11px] leading-tight text-[var(--site-ink-soft)]">
 							{selected.meta ?? ''}
 						</span>
 					{:else}
@@ -167,7 +167,7 @@
 		</span>
 		<Icon
 			icon="mdi:chevron-down"
-			class={`shrink-0 text-lg text-[var(--site-ink-soft)] transition ${open ? 'rotate-180' : ''}`}
+			class={`shrink-0 text-lg text-[var(--site-ink-soft)] transition ${variant === 'bare' ? 'self-center' : ''} ${open ? 'rotate-180' : ''}`}
 		/>
 	</button>
 
