@@ -9,7 +9,10 @@
 
 import { defaultSearch } from './site.js';
 import { defaultLocality, findLocality } from './localities.js';
-import { isoDate } from './format.js';
+import { isoDate, normalizeTime } from './format.js';
+
+/** Horas por defecto del buscador, como en el sitio anterior. */
+const DEFAULT_TIME = '10:00';
 
 /**
  * @param {URL} url
@@ -38,18 +41,27 @@ export function readSearch(url, localities) {
 	return {
 		from,
 		to,
-		ptime: url.searchParams.get('ptime') || '10:00',
-		dtime: url.searchParams.get('dtime') || '10:00',
+		ptime: normalizeTime(url.searchParams.get('ptime')) || DEFAULT_TIME,
+		dtime: normalizeTime(url.searchParams.get('dtime')) || DEFAULT_TIME,
 		pickup,
 		dropoff
 	};
 }
 
-/** Ids para construir URLs (`?pickup=…&dropoff=…`). */
+/**
+ * Valores serializables para construir URLs (`?from=…&pickup=…&ptime=…`).
+ *
+ * Incluye las horas de recogida y devolución para que cualquier enlace que
+ * salga de una búsqueda conserve el rango completo.
+ *
+ * @param {any} search
+ */
 export function searchIds(search) {
 	return {
 		from: search.from,
 		to: search.to,
+		ptime: search.ptime || DEFAULT_TIME,
+		dtime: search.dtime || DEFAULT_TIME,
 		pickup: search.pickup ? String(search.pickup.id) : '',
 		dropoff: search.dropoff ? String(search.dropoff.id) : ''
 	};

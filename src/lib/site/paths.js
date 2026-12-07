@@ -20,14 +20,14 @@ export function localePath(lang, path = '/') {
 }
 
 /**
- * Ruta de resultados con la búsqueda serializada.
+ * Ruta de resultados con la búsqueda serializada (fechas, horas y puntos).
  *
  * @param {string} lang
- * @param {{ from?: string, to?: string, pickup?: string, dropoff?: string }} search
+ * @param {{ from?: string, to?: string, pickup?: string, dropoff?: string, ptime?: string, dtime?: string }} search
  */
 export function rentalPath(lang, search = {}) {
 	const params = new URLSearchParams();
-	for (const key of /** @type {const} */ (['from', 'to', 'pickup', 'dropoff'])) {
+	for (const key of /** @type {const} */ (['from', 'to', 'pickup', 'dropoff', 'ptime', 'dtime'])) {
 		const value = search[key];
 		if (value) params.set(key, value);
 	}
@@ -36,11 +36,11 @@ export function rentalPath(lang, search = {}) {
 }
 
 /**
- * Ruta de detalle de un coche.
+ * Ruta de detalle de un coche, con las mismas claves de búsqueda.
  *
  * @param {string} lang
  * @param {string} slug
- * @param {{ from?: string, to?: string, pickup?: string, dropoff?: string }} [search]
+ * @param {{ from?: string, to?: string, pickup?: string, dropoff?: string, ptime?: string, dtime?: string }} [search]
  */
 export function carPath(lang, slug, search = {}) {
 	const base = localePath(lang, `/rental/${encodeURIComponent(slug)}`);
@@ -51,7 +51,7 @@ export function carPath(lang, slug, search = {}) {
  * Ruta del formulario de reserva.
  *
  * @param {string} lang
- * @param {{ slug?: string, from?: string, to?: string, pickup?: string, dropoff?: string }} params
+ * @param {{ slug?: string, from?: string, to?: string, pickup?: string, dropoff?: string, ptime?: string, dtime?: string }} params
  */
 export function bookingPath(lang, params = {}) {
 	const { slug, ...search } = params;

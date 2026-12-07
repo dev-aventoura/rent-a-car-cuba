@@ -76,14 +76,57 @@ export function isoDate(value) {
 }
 
 /**
+ * Normaliza una hora a `HH:MM` de 24 horas.
+ *
+ * Acepta una o dos cifras en la hora (`9:05` → `09:05`); no admite segundos.
+ * Devuelve `''` si el valor no es una hora válida (00:00–23:59).
+ *
+ * @param {string | null | undefined} value
+ * @returns {string}
+ */
+export function normalizeTime(value) {
+	const match = /^(\d{1,2}):(\d{2})$/.exec(String(value ?? '').trim());
+	if (!match) return '';
+
+	const hours = Number(match[1]);
+	const minutes = Number(match[2]);
+	if (hours > 23 || minutes > 59) return '';
+
+	return `${String(hours).padStart(2, '0')}:${match[2]}`;
+}
+
+/**
+ * Minutos desde medianoche de una hora ya normalizada.
+ *
+ * @param {string} value
+ */
+function timeMinutes(value) {
+	const [hours, minutes] = value.split(':').map(Number);
+	return hours * 60 + minutes;
+}
+
+/**
  * Días de alquiler entre dos fechas ISO (mínimo 1).
+ *
+ * Con horas se aplica la misma regla que el admin de DigiTour: se suma un día
+ * cuando la devolución es estrictamente más tarde que la recogida. Sin horas
+ * (o con alguna inválida) se mantiene el cálculo anterior de solo fechas.
  *
  * @param {string} from
  * @param {string} to
+ * @param {string | null | undefined} [pickupTime]
+ * @param {string | null | undefined} [dropoffTime]
  */
-export function rentalDays(from, to) {
-	const days = dayjs(to).diff(dayjs(from), 'day');
-	return Number.isFinite(days) && days > 0 ? days : 1;
+export function rentalDays(from, to, pickupTime, dropoffTime) {
+	const diff = dayjs(to).diff(dayjs(from), 'day');
+	const days = Number.isFinite(diff) && diff > 0 ? diff : 0;
+
+	const pickup = normalizeTime(pickupTime);
+	const dropoff = normalizeTime(dropoffTime);
+	const extraDay = pickup && dropoff && timeMinutes(dropoff) > timeMinutes(pickup) ? 1 : 0;
+
+	const total = days + extraDay;
+	return total > 0 ? total : 1;
 }
 
 /**

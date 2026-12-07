@@ -11,6 +11,8 @@
 	export let to = '';
 	export let pickup = '';
 	export let dropoff = '';
+	export let ptime = '';
+	export let dtime = '';
 	export let days = 1;
 
 	$: tr = (key, vars) => t(lang, key, vars);
@@ -18,7 +20,7 @@
 	$: price = car?.quote?.perUnitMin ?? car?.price ?? null;
 	$: total = car?.quote?.total ?? null;
 	$: symbol = car?.quote?.currency ?? car?.currency ?? 'USD';
-	$: href = carPath(lang, car.slug, { from, to, pickup, dropoff });
+	$: href = carPath(lang, car.slug, { from, to, pickup, dropoff, ptime, dtime });
 </script>
 
 <article

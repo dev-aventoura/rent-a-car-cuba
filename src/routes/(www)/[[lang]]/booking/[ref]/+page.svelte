@@ -58,7 +58,7 @@
 					<div class="flex items-center justify-between gap-4 px-6 py-4 text-sm">
 						<dt class="text-[var(--site-ink-soft)]">{tr('car.summary.pickup')}</dt>
 						<dd class="text-right font-semibold">
-							{longDate(booking.start_date, data.lang)}
+							{longDate(booking.start_date, data.lang)}{#if booking.start_hour}<span class="block text-xs font-normal text-[var(--site-ink-soft)]">{booking.start_hour}</span>{/if}
 							{#if booking.trip_loc_departure?.Name}
 								<span class="block text-xs font-normal text-[var(--site-ink-soft)]">
 									{booking.trip_loc_departure.Name}
@@ -71,7 +71,7 @@
 					<div class="flex items-center justify-between gap-4 px-6 py-4 text-sm">
 						<dt class="text-[var(--site-ink-soft)]">{tr('car.summary.dropoff')}</dt>
 						<dd class="text-right font-semibold">
-							{longDate(booking.end_date, data.lang)}
+							{longDate(booking.end_date, data.lang)}{#if booking.end_hour}<span class="block text-xs font-normal text-[var(--site-ink-soft)]">{booking.end_hour}</span>{/if}
 							{#if booking.trip_loc_return?.Name}
 								<span class="block text-xs font-normal text-[var(--site-ink-soft)]">
 									{booking.trip_loc_return.Name}

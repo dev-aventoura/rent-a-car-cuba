@@ -28,17 +28,25 @@ export const load = async ({ params }) => {
 	const pickup = defaultLocality(localities);
 	const search = {
 		...fallback,
+		ptime: '10:00',
+		dtime: '10:00',
 		pickup: pickup ? String(pickup.id) : '',
 		dropoff: pickup ? String(pickup.id) : ''
 	};
-	const days = rentalDays(search.from, search.to);
+	const days = rentalDays(search.from, search.to, search.ptime, search.dtime);
 
 	/** @type {any[]} */
 	let featured = [];
 	let apiError = false;
 
 	try {
-		const { rows } = await searchCars({ from: search.from, to: search.to, limit: 24 });
+		const { rows } = await searchCars({
+			from: search.from,
+			to: search.to,
+			fromTime: search.ptime,
+			toTime: search.dtime,
+			limit: 24
+		});
 		featured = rows
 			.filter((row) => row?.quote?.available !== false)
 			.slice(0, 3)

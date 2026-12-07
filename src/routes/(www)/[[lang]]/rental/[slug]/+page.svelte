@@ -32,8 +32,8 @@
 	let to = data.search.to;
 	let pickup = data.search.pickup;
 	let dropoff = data.search.dropoff;
-	let pickupTime = '10:00';
-	let dropoffTime = '10:00';
+	let pickupTime = data.search.ptime || '10:00';
+	let dropoffTime = data.search.dtime || '10:00';
 	/** La devolución en otro sitio es opcional: se muestra al activarla. */
 	let differentLocation = !data.samePlace;
 
@@ -41,7 +41,7 @@
 	$: dropoffOptions = localityOptions(data.localities, lang, 'dropoff');
 	$: pickupLocation = findLocality(data.localities, pickup);
 	$: dropoffLocation = findLocality(data.localities, dropoff);
-	$: panelDays = from && to ? rentalDays(from, to) : data.days;
+	$: panelDays = from && to ? rentalDays(from, to, pickupTime, dropoffTime) : data.days;
 	/**
 	 * Solo se enseña una tarifa: la más barata que cubre el rango pedido. La API
 	 * devuelve todas las que aplican (por código y tramo de días) y el total ya
@@ -59,7 +59,9 @@
 		from !== data.search.from ||
 		to !== data.search.to ||
 		pickup !== data.search.pickup ||
-		dropoff !== data.search.dropoff;
+		dropoff !== data.search.dropoff ||
+		pickupTime !== (data.search.ptime || '10:00') ||
+		dropoffTime !== (data.search.dtime || '10:00');
 	$: bookingHref = bookingPath(lang, {
 		slug: data.slug,
 		from,
@@ -83,13 +85,23 @@
 		'car.terms.license'
 	];
 
-	/** Vuelve a pedir el precio con las fechas y puntos elegidos. */
+	/** Vuelve a pedir el precio con las fechas, las horas y los puntos elegidos. */
 	function refreshPrice() {
-		goto(carPath(lang, data.slug, { from, to, pickup, dropoff }), {
-			keepFocus: true,
-			noScroll: true,
-			replaceState: true
-		});
+		goto(
+			carPath(lang, data.slug, {
+				from,
+				to,
+				pickup,
+				dropoff,
+				ptime: pickupTime,
+				dtime: dropoffTime
+			}),
+			{
+				keepFocus: true,
+				noScroll: true,
+				replaceState: true
+			}
+		);
 	}
 </script>
 
@@ -390,7 +402,7 @@
 							{tr('car.summary.book')} · {money(total, currency)}
 						</Button>
 					{:else}
-						<Button href={rentalPath(lang, { from, to, pickup, dropoff })} variant="outline" fullWidth>
+						<Button href={rentalPath(lang, { from, to, pickup, dropoff, ptime: pickupTime, dtime: dropoffTime })} variant="outline" fullWidth>
 							{tr('results.modify')}
 						</Button>
 					{/if}

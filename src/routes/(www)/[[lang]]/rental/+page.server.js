@@ -26,7 +26,7 @@ export const load = async ({ url, params }) => {
 	}
 
 	const search = readSearch(url, localities);
-	const days = rentalDays(search.from, search.to);
+	const days = rentalDays(search.from, search.to, search.ptime, search.dtime);
 
 	/** @type {any[]} */
 	let cars = [];
@@ -34,7 +34,13 @@ export const load = async ({ url, params }) => {
 	let error = null;
 
 	try {
-		const { rows } = await searchCars({ from: search.from, to: search.to, limit: 100 });
+		const { rows } = await searchCars({
+			from: search.from,
+			to: search.to,
+			fromTime: search.ptime,
+			toTime: search.dtime,
+			limit: 100
+		});
 		cars = rows.map((row) => ({
 			slug: row.slug,
 			title: row.title,

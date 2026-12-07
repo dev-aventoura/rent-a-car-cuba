@@ -14,7 +14,7 @@
 
 	$: tr = (key, vars) => t(data.lang, key, vars);
 	$: search = data.search;
-	$: nights = rentalDays(search.from, search.to);
+	$: nights = rentalDays(search.from, search.to, search.ptime, search.dtime);
 
 	let editing = false;
 </script>
@@ -76,6 +76,8 @@
 					variant="inline"
 					from={search.from}
 					to={search.to}
+					ptime={search.ptime}
+					dtime={search.dtime}
 					pickup={search.pickup}
 					dropoff={data.samePlace ? search.pickup : search.dropoff}
 					localities={data.localities}
@@ -110,7 +112,7 @@
 		</div>
 
 		<div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-			{#each data.cars as car}
+			{#each data.cars as car (car.slug)}
 				<CarCard
 					{car}
 					lang={data.lang}
@@ -118,6 +120,8 @@
 					to={search.to}
 					pickup={search.pickup}
 					dropoff={search.dropoff}
+					ptime={search.ptime}
+					dtime={search.dtime}
 					days={nights}
 				/>
 			{/each}

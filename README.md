@@ -35,9 +35,9 @@ Navegador ──▶ SvelteKit (SSR) ──▶ API DigiTour v1   (coches, tarifas
 | Ruta | Descripción |
 | --- | --- |
 | `/{lang}` | Portada: héroe, buscador, flota destacada, ventajas, opiniones y guías |
-| `/{lang}/rental` | Resultados con precio por fechas (`from`, `to`, `pickup`, `dropoff`) |
+| `/{lang}/rental` | Resultados con precio por fechas y horas (`from`, `to`, `pickup`, `dropoff`, `ptime`, `dtime`) |
 | `/{lang}/rental/{slug}` | Detalle con tarifas, condiciones y panel de reserva editable |
-| `/{lang}/booking?car=…&from=…&to=…` | Datos del conductor y confirmación |
+| `/{lang}/booking?car=…&from=…&to=…&ptime=…&dtime=…` | Datos del conductor y confirmación |
 | `/{lang}/booking/{ref}` | Confirmación con la referencia y los siguientes pasos |
 | `/{lang}/about`, `/help`, `/info`, `/contact`, `/map`, `/legal`, `/privacy`, `/terms-of-use` | Contenido |
 
@@ -54,6 +54,9 @@ Idiomas: `es`, `en`, `de`, con `hreflang` y canonical en todas las páginas.
   formulario GET funciona sin JavaScript.
 - Los puntos viajan como **id de localidad** (`?pickup=2059&dropoff=2059`); el servidor
   los resuelve y cae al aeropuerto de La Habana si el enlace no es válido.
+- Las horas opcionales viajan como `ptime`/`dtime` (`HH:MM`, 24 h). El buscador de la
+  portada usa `10:00` por defecto y es en el panel del detalle donde se ajustan; la URL
+  conserva el rango completo (fechas + horas + puntos) entre páginas.
 - Si la API de localidades falla, el buscador usa la lista curada de
   `src/lib/site/locations.js` para no quedarse sin selector.
 
@@ -97,17 +100,24 @@ npm run check     # svelte-check
 ## Flujo de reserva
 
 1. El usuario elige punto de recogida, devolución y fechas (calendario **easepick** con
-   rango). El precio sale del catálogo de DigiTour para ese rango exacto.
+   rango). El precio sale del catálogo de DigiTour para ese rango exacto, con la recogida
+   y la devolución a las `10:00` por defecto.
 2. En el detalle puede cambiar fechas, puntos y horas sin salir: el panel vuelve a pedir
-   el precio y recalcula.
+   el precio (`GET /catalog/cars/{slug}?…&from_time=HH:MM&to_time=HH:MM`) y recalcula.
 3. El formulario pide los datos del conductor. Al enviarlo, el servidor:
    1. crea la reserva en `POST /bookings` (la API **vuelve a cotizar**; nunca se envía un
-      precio calculado en el cliente), con `reference` para que reintentar sea idempotente;
+      precio calculado en el cliente) con las fechas y las horas (`pickup_time`,
+      `dropoff_time`) y `reference` para que reintentar sea idempotente;
    2. guarda el cliente y la reserva en Supabase;
    3. envía el correo de confirmación con la plantilla del panel y copia oculta a
       `options.email.greetings_cco`.
 4. Si el correo falla, la reserva sigue siendo válida: se registra el error y el admin la
    ve igualmente.
+
+La API aplica la misma regla de día extra que el admin de DigiTour: días = diferencia de
+fechas + 1 cuando la hora de devolución es estrictamente más tarde que la de recogida.
+Sin horas mantiene el cálculo anterior de solo fechas. La web solo muestra ese número de
+días (y lo usa para los extras), nunca calcula precios.
 
 Los extras viajan como solicitud (`special_requests` + `site_rental.extras`), no como
 importe: la API no publica precios de extras y el proveedor los confirma al entregar el
@@ -117,9 +127,14 @@ coche.
 
 ## Datos y limitaciones conocidas de la API
 
-- La API v1 expone `catalog`, `catalog/{type}/{slug}`, `bookings` y `customers`. **No hay
-  endpoint de localidades**, así que los puntos de recogida viven en
+- La API v1 expone `catalog`, `catalog/{type}/{slug}`, `localities`, `destinations`,
+  `bookings` y `customers`. Los puntos de recogida se leen de `GET /localities` (con
+  `GET /destinations` para traducir códigos); si la API falla, se usa la lista curada de
   `src/lib/site/locations.js` y se envían como texto libre (`pickup_location`).
+- La API v1 acepta las horas opcionales `from_time`/`to_time` en `GET /catalog` y
+  `GET /catalog/cars/{slug}`, y `pickup_time`/`dropoff_time` en `POST /bookings` (`HH:MM`,
+  24 h). La regla de día extra es la misma que en el admin de DigiTour; sin horas la API
+  mantiene el comportamiento anterior (solo diferencia de fechas).
 - La API no devuelve amenities, categoría ni rating del coche: la ficha muestra lo que sí
   publica (proveedor, tarifas por tramo de días, temporadas y precio).
 - El token del sitio no tiene `bookings:read`; por eso la confirmación se lee de Supabase.

@@ -20,7 +20,7 @@ import { serverConfig } from '$lib/server/env.js';
 import { carPath, localePath } from '$lib/site/paths.js';
 import { readSearch as readLocalitySearch, searchIds } from '$lib/site/search.js';
 import { findLocality, toBookingLocation, localityName } from '$lib/site/localities.js';
-import { rentalDays } from '$lib/site/format.js';
+import { rentalDays, normalizeTime } from '$lib/site/format.js';
 import { readExtraLines, extrasTotal, extrasSummary, findExtra } from '$lib/site/extras.js';
 
 const PICKUP_HOUR = '10:00';
@@ -53,7 +53,12 @@ export const load = async ({ url, params }) => {
 	/** @type {Awaited<ReturnType<typeof getCar>>} */
 	let car;
 	try {
-		car = await getCar(slug, { from: search.from, to: search.to });
+		car = await getCar(slug, {
+			from: search.from,
+			to: search.to,
+			fromTime: search.ptime,
+			toTime: search.dtime
+		});
 	} catch (cause) {
 		if (isNotFound(cause)) throw error(404, 'CAR_NOT_FOUND');
 		console.error('[booking] no se pudo cargar el coche:', cause?.message ?? cause);
@@ -72,7 +77,7 @@ export const load = async ({ url, params }) => {
 		pickupName: localityName(resolved.pickup, lang),
 		dropoffName: localityName(resolved.dropoff, lang),
 		samePlace: (resolved.pickup?.id ?? null) === (resolved.dropoff?.id ?? null),
-		days: rentalDays(search.from, search.to),
+		days: rentalDays(search.from, search.to, search.ptime, search.dtime),
 		product: car.product,
 		quote: car.quote,
 		rates: car.rates.filter((rate) => rate.covers !== false)
@@ -95,8 +100,8 @@ export const actions = {
 			car: text(form.get('car')),
 			from: text(form.get('from')),
 			to: text(form.get('to')),
-			ptime: text(form.get('ptime')) || PICKUP_HOUR,
-			dtime: text(form.get('dtime')) || DROPOFF_HOUR,
+			ptime: normalizeTime(text(form.get('ptime'))) || PICKUP_HOUR,
+			dtime: normalizeTime(text(form.get('dtime'))) || DROPOFF_HOUR,
 			pickup: text(form.get('pickup')),
 			dropoff: text(form.get('dropoff')),
 			salutation: text(form.get('salutation')),
@@ -137,10 +142,12 @@ export const actions = {
 		const search = {
 			from: values.from,
 			to: values.to,
+			ptime: values.ptime,
+			dtime: values.dtime,
 			pickup: values.pickup,
 			dropoff: values.dropoff
 		};
-		const days = rentalDays(search.from, search.to);
+		const days = rentalDays(search.from, search.to, search.ptime, search.dtime);
 		const reference = createReference();
 
 		// Modo de prueba: se simula todo el flujo sin crear reservas ni enviar correos.
@@ -151,7 +158,12 @@ export const actions = {
 		/** @type {{ product: any, quote: any, rates: any[] }} */
 		let car;
 		try {
-			car = await getCar(values.car, { from: search.from, to: search.to });
+			car = await getCar(values.car, {
+				from: search.from,
+				to: search.to,
+				fromTime: search.ptime,
+				toTime: search.dtime
+			});
 		} catch (cause) {
 			console.error('[booking] catálogo no disponible al reservar:', cause?.message ?? cause);
 			return fail(502, { errors: { form: 'generic' }, values, extras, lang });
@@ -213,6 +225,8 @@ export const actions = {
 				product: values.car,
 				from: search.from,
 				to: search.to,
+				pickup_time: search.ptime,
+				dropoff_time: search.dtime,
 				guests: { adults: 1, children: 0 },
 				customer: {
 					email: values.email,

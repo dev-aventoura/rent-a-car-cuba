@@ -25,7 +25,12 @@ export const load = async ({ params, url }) => {
 	const search = readSearch(url, localities);
 
 	try {
-		const product = await getCar(params.slug, { from: search.from, to: search.to });
+		const product = await getCar(params.slug, {
+			from: search.from,
+			to: search.to,
+			fromTime: search.ptime,
+			toTime: search.dtime
+		});
 
 		return {
 			lang,
@@ -35,7 +40,7 @@ export const load = async ({ params, url }) => {
 			pickupName: localityName(search.pickup, lang),
 			dropoffName: localityName(search.dropoff, lang),
 			samePlace: (search.pickup?.id ?? null) === (search.dropoff?.id ?? null),
-			days: rentalDays(search.from, search.to),
+			days: rentalDays(search.from, search.to, search.ptime, search.dtime),
 			product: product.product,
 			quote: product.quote,
 			// Solo las tarifas que cubren todo el rango: el resto no se puede vender.

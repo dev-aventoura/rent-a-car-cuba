@@ -19,6 +19,10 @@
 	export let lang = 'es';
 	export let from = '';
 	export let to = '';
+	/** Hora de recogida (`HH:MM`); viaja con la búsqueda para conservarla. */
+	export let ptime = '10:00';
+	/** Hora de devolución (`HH:MM`); viaja con la búsqueda para conservarla. */
+	export let dtime = '10:00';
 	/** Id de la localidad de recogida. */
 	export let pickup = '';
 	/** Id de la localidad de devolución. */
@@ -31,7 +35,7 @@
 	$: tr = (key, vars) => t(lang, key, vars);
 	$: pickupOptions = localityOptions(localities, lang, 'pickup');
 	$: dropoffOptions = localityOptions(localities, lang, 'dropoff');
-	$: days = from && to ? rentalDays(from, to) : 0;
+	$: days = from && to ? rentalDays(from, to, ptime, dtime) : 0;
 
 	/** La devolución solo aparece si el usuario la activa. */
 	let differentDropoff = Boolean(dropoff) && dropoff !== pickup;
@@ -52,6 +56,8 @@
 		? 'rounded-[30px] border border-white/60 bg-white/95 p-1.5 shadow-[0_40px_90px_-40px_rgba(4,18,27,0.8)] backdrop-blur lg:w-fit lg:max-w-full'
 		: 'site-card p-1.5 lg:w-fit lg:max-w-full'}
 >
+	<input type="hidden" name="ptime" value={ptime} />
+	<input type="hidden" name="dtime" value={dtime} />
 	<div class="flex flex-col lg:flex-row lg:items-stretch">
 		<div class="min-w-0 lg:w-[420px] lg:shrink-0">
 			<Combobox

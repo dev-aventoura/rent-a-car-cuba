@@ -130,14 +130,18 @@ export const isNotFound = (error) =>
 	error instanceof DigitourError && (NOT_FOUND.has(error.code) || error.status === 404);
 
 /**
- * Coches con su precio de venta para un rango de fechas.
+ * Coches con su precio de venta para un rango de fechas y horas.
  *
- * @param {{ from: string, to: string, pax?: number, limit?: number }} params
+ * `fromTime` y `toTime` viajan como `from_time`/`to_time` (`HH:MM`, 24 h) y la
+ * API aplica la regla de día extra de su admin. Si se omiten, la API mantiene
+ * el cálculo de solo fechas.
+ *
+ * @param {{ from: string, to: string, pax?: number, limit?: number, fromTime?: string, toTime?: string }} params
  * @returns {Promise<{ dates: any, rows: any[], pagination: any }>}
  */
-export async function searchCars({ from, to, pax = 2, limit = 100 }) {
+export async function searchCars({ from, to, pax = 2, limit = 100, fromTime, toTime }) {
 	const payload = await request('/catalog', {
-		query: { type: 'cars', from, to, pax, limit },
+		query: { type: 'cars', from, to, pax, limit, from_time: fromTime, to_time: toTime },
 		cacheMs: CATALOG_TTL_MS
 	});
 
@@ -152,11 +156,12 @@ export async function searchCars({ from, to, pax = 2, limit = 100 }) {
  * Un coche con el desglose de tarifas (temporadas y tramos de días).
  *
  * @param {string} slug Identificador de catálogo del coche.
- * @param {{ from: string, to: string }} params
+ * @param {{ from: string, to: string, fromTime?: string, toTime?: string }} params
+ *   Horas opcionales en `HH:MM`; la API aplica la regla de día extra.
  */
-export async function getCar(slug, { from, to }) {
+export async function getCar(slug, { from, to, fromTime, toTime }) {
 	const payload = await request(`/catalog/cars/${encodeURIComponent(slug)}`, {
-		query: { from, to },
+		query: { from, to, from_time: fromTime, to_time: toTime },
 		cacheMs: CATALOG_TTL_MS
 	});
 
@@ -190,7 +195,9 @@ export async function getCar(slug, { from, to }) {
  *   flight?: string,
  *   reference: string,
  *   pickup_location?: string,
- *   dropoff_location?: string
+ *   dropoff_location?: string,
+ *   pickup_time?: string,
+ *   dropoff_time?: string
  * }} payload
  */
 export async function createBooking(payload) {

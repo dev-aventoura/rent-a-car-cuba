@@ -60,7 +60,7 @@
 			</p>
 
 			<ul class="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-white/90">
-				{#each promises as promise}
+				{#each promises as promise (promise.key)}
 					<li class="flex items-center gap-2">
 						<Icon icon={promise.icon} class="text-lg text-[var(--site-gold)]" />
 						{tr(promise.key)}
@@ -78,6 +78,8 @@
 			lang={data.lang}
 			from={search.from}
 			to={search.to}
+			ptime={search.ptime}
+			dtime={search.dtime}
 			pickup={search.pickup}
 			dropoff={search.dropoff}
 			localities={data.localities}
@@ -103,7 +105,7 @@
 		<div class="mt-6"><Alert tone="info">{tr('results.empty.text')}</Alert></div>
 	{:else}
 		<div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-			{#each data.featured as car}
+			{#each data.featured as car (car.slug)}
 				<CarCard
 					{car}
 					lang={data.lang}
@@ -111,6 +113,8 @@
 					to={search.to}
 					pickup={search.pickup}
 					dropoff={search.dropoff}
+					ptime={search.ptime}
+					dtime={search.dtime}
 					days={data.days}
 				/>
 			{/each}
@@ -129,7 +133,7 @@
 		/>
 
 		<div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-			{#each reasons as reason}
+			{#each reasons as reason (reason.base)}
 				<div class="site-card h-full p-6">
 					<div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--site-primary)]/10 text-[var(--site-primary)]">
 						<Icon icon={reason.icon} class="text-2xl" />
@@ -149,7 +153,7 @@
 	<div class="grid gap-10 lg:grid-cols-[0.9fr_1.4fr] lg:items-start">
 		<SectionHeading eyebrow="01–03" title={tr('home.steps.title')} />
 		<ol class="grid gap-4 sm:grid-cols-3">
-			{#each steps as step, index}
+			{#each steps as step, index (step)}
 				<li class="site-card relative h-full p-6">
 					<span class="text-4xl font-black text-[var(--site-primary)]/15">0{index + 1}</span>
 					<h3 class="site-h3 mt-2">{tr(`${step}.title`)}</h3>
@@ -171,10 +175,10 @@
 			/>
 
 			<div class="mt-10 grid gap-4 md:grid-cols-3">
-				{#each data.reviews.slice(0, 3) as review}
+				{#each data.reviews.slice(0, 3) as review (review.name)}
 					<figure class="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
 						<div class="flex gap-1 text-[var(--site-gold)]">
-							{#each Array(5) as _}
+							{#each Array(5) as _, index (index)}
 								<Icon icon="mdi:star" class="text-base" />
 							{/each}
 						</div>
@@ -205,7 +209,7 @@
 		</SectionHeading>
 
 		<div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-			{#each data.articles as article}
+			{#each data.articles as article (article.permalink)}
 				<a
 					href={localePath(data.lang, `/info/${article.permalink}`)}
 					class="site-card site-card-hover flex h-full flex-col p-6"
