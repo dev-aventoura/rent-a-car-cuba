@@ -1,10 +1,12 @@
 <script>
 	/** Formulario de reserva. */
 	import Icon from '@iconify/svelte';
+	import { onMount } from 'svelte';
 	import { t } from '$lib/site/i18n/index.js';
 	import { longDate, money } from '$lib/site/format.js';
 	import { EXTRAS, extrasTotal } from '$lib/site/extras.js';
 	import { carPath } from '$lib/site/paths.js';
+	import { carItem, trackBeginCheckout } from '$lib/site/analytics.js';
 	import Button from '$lib/site/components/Button.svelte';
 	import Field from '$lib/site/components/Field.svelte';
 	import SelectField from '$lib/site/components/SelectField.svelte';
@@ -45,6 +47,23 @@
 		.map(([code, quantity]) => ({ code, quantity: Number(quantity) }));
 	$: extrasAmount = extrasTotal(extraLines, data.days);
 	$: grandTotal = Number(total ?? 0) + extrasAmount;
+
+	// GA4: el visitante ha entrado al formulario de reserva (begin_checkout).
+	onMount(() => {
+		trackBeginCheckout({
+			items: [carItem({ ...data.product, supplier: data.product?.subtitle, quote: data.quote })],
+			value: total,
+			currency,
+			days: data.days,
+			lang,
+			extra: {
+				pickup_date: search.from,
+				return_date: search.to,
+				pickup_location: pickupName,
+				dropoff_location: dropoffName
+			}
+		});
+	});
 
 	function changeExtra(extra, delta) {
 		extraQty = {
@@ -223,7 +242,7 @@
 				<p class="mt-1 text-xs text-[var(--site-ink-soft)]">{tr('booking.extras.note')}</p>
 
 				<div class="mt-2 divide-y divide-[var(--site-line)]">
-					{#each EXTRAS as extra}
+					{#each EXTRAS as extra (extra.code)}
 						<div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
 							<div class="flex min-w-0 flex-1 items-start gap-3">
 								<span

@@ -45,7 +45,7 @@
 </script>
 
 {#if href && !disabled}
-	<a {href} class={classes}>
+	<a {href} class={classes} on:click>
 		{#if icon && iconPosition === 'left'}<Icon {icon} class="text-lg" />{/if}
 		<slot />
 		{#if icon && iconPosition === 'right'}<Icon {icon} class="text-lg" />{/if}

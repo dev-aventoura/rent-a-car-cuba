@@ -29,6 +29,7 @@ Navegador ──▶ SvelteKit (SSR) ──▶ API DigiTour v1   (coches, tarifas
 | Diseño | `src/lib/site/site.css` + `src/lib/site/components/` | Tokens, botones, campos, combobox, calendario, tarjetas |
 | i18n | `src/lib/site/i18n/` | Textos de interfaz en es / en / de |
 | Catálogo del sitio | `src/lib/site/locations.js`, `extras.js` | Puntos de recogida y servicios adicionales |
+| Analítica | `src/lib/site/analytics.js` + `CookieConsent.svelte` | GA4 solo con consentimiento, page views SPA y eventos del embudo |
 
 ### Rutas
 
@@ -62,6 +63,33 @@ Idiomas: `es`, `en`, `de`, con `hreflang` y canonical en todas las páginas.
 
 ---
 
+## Analítica (Google Analytics 4) y cookies
+
+- **ID**: `G-FCQQLVCRWM`, configurable con `PUBLIC_GA_MEASUREMENT_ID` (si está vacío se
+  usa el del código). `PUBLIC_GA_DEBUG=true` —o `?ga_debug=1`— activa `debug_mode`
+  para GA4 DebugView y deja los eventos en la consola.
+- **Consentimiento (opt-in)**: GA4 **no se carga** hasta que el visitante acepta la
+  categoría *analítica* del aviso de cookies (`vanilla-cookieconsent`, montado en
+  `CookieConsent.svelte` desde el layout público). El aviso se reabre con
+  **Configurar cookies** en el pie; al retirar el consentimiento se borran las cookies
+  `_ga*` y se deja de medir. La política de privacidad lo describe en `/privacy`.
+- **Qué se envía** (todos los eventos llevan `language`):
+  - `page_view` en cada navegación (la web es una SPA: `afterNavigate`), con
+    `page_location`, `page_title` y `page_referrer`.
+  - `search` + `view_item_list` en `/rental` (fechas, horas, puntos, días, resultados e
+    items) y `view_item_list` de la flota destacada en la portada.
+  - `view_item` en la ficha y `select_item` al abrir un coche desde un listado.
+  - `begin_checkout` al entrar al formulario de reserva y `purchase` en la confirmación
+    (`transaction_id` = referencia; envía valor, moneda, coche, extras y fechas).
+  - `generate_lead` al enviar el formulario de contacto y al completar el newsletter.
+- **Verificación**: tras aceptar las cookies, en DevTools → Network aparece
+  `https://www.googletagmanager.com/gtag/js?id=G-FCQQLVCRWM` y en `dataLayer` los
+  eventos. El snippet `gtm.js?id=G-…` **no es válido**: GTM usa un ID `GTM-…` y GA4 se
+  carga con `gtag/js?id=G-…` + `gtag('config', 'G-…')`. No se usan señales de
+  publicidad (`allow_google_signals: false`).
+
+---
+
 ## Puesta en marcha
 
 Requisitos: Node 18+ y acceso a la API de DigiTour y a Supabase.
@@ -79,7 +107,8 @@ Variables imprescindibles (ver `.env.example`):
 - `PRIVATE_SUPABASE_CONNECTION_STRING` — cadena PostgreSQL de Supabase.
 - `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` — para el contenido y el admin.
 
-Opcionales: `BOOKING_DRY_RUN=true` simula la reserva sin llamar a la API, sin escribir en
+Opcionales: `PUBLIC_GA_MEASUREMENT_ID` (por defecto `G-FCQQLVCRWM`), `PUBLIC_GA_DEBUG`
+y `BOOKING_DRY_RUN=true`, que simula la reserva sin llamar a la API, sin escribir en
 base de datos y sin enviar correos (útil para probar el formulario).
 
 Comandos:

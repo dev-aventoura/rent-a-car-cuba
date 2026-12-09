@@ -8,7 +8,13 @@
 	export let lang = 'es';
 
 	$: tr = (key) => t(lang, key);
-	$: year = new Date().getFullYear();
+	const year = new Date().getFullYear();
+
+	/** Reabre el modal de preferencias de cookies (lo escucha CookieConsent). */
+	function openCookieSettings() {
+		if (typeof window === 'undefined') return;
+		window.dispatchEvent(new CustomEvent('rac:cookie-settings'));
+	}
 
 	const columns = [
 		{
@@ -65,7 +71,7 @@
 				</a>
 
 				<div class="mt-4 flex items-center gap-3">
-					{#each BRAND.social as item}
+					{#each BRAND.social as item (item.network)}
 						<a
 							href={item.href}
 							target="_blank"
@@ -80,13 +86,13 @@
 			</div>
 
 			<div class="grid grid-cols-2 gap-8 sm:grid-cols-3">
-				{#each columns as column}
+				{#each columns as column (column.title)}
 					<div>
 						<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--site-ink)]">
 							{tr(column.title)}
 						</p>
 						<ul class="mt-3 space-y-2">
-							{#each column.links as link}
+							{#each column.links as link (`${link.path}-${link.label}`)}
 								<li>
 									<a
 										href={localePath(lang, link.path)}
@@ -102,13 +108,13 @@
 			</div>
 
 			<div class="space-y-4">
-				{#each BRAND.offices as office}
+				{#each BRAND.offices as office (office.city)}
 					<div>
 						<p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--site-ink)]">
 							{office.city}
 						</p>
 						<p class="mt-1 text-xs leading-relaxed text-[var(--site-ink-soft)]">
-							{#each office.lines as line, index}{line}{#if index < office.lines.length - 1}<br />{/if}{/each}
+							{#each office.lines as line, index (index)}{line}{#if index < office.lines.length - 1}<br />{/if}{/each}
 						</p>
 					</div>
 				{/each}
@@ -120,7 +126,16 @@
 			class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[var(--site-line)] pt-6 text-xs text-[var(--site-ink-soft)] sm:flex-row"
 		>
 			<p>© {year} {BRAND.legal}. {tr('footer.rights')}</p>
-			<p class="hidden sm:block">{tr('footer.made')}</p>
+			<div class="flex items-center gap-4">
+				<button
+					type="button"
+					class="text-xs text-[var(--site-ink-soft)] underline-offset-2 transition hover:text-[var(--site-primary)] hover:underline"
+					on:click={openCookieSettings}
+				>
+					{tr('footer.cookie_settings')}
+				</button>
+				<p class="hidden sm:block">{tr('footer.made')}</p>
+			</div>
 		</div>
 	</div>
 </footer>

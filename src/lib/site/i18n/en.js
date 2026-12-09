@@ -228,5 +228,34 @@ export default {
 	'booking.summary.extras_pending': 'Extras are confirmed and paid when you pick up the car.',
 
 	'content.read_more': 'Read more',
-	'content.empty': 'No content published yet.'
+	'content.empty': 'No content published yet.',
+
+	'footer.cookie_settings': 'Cookie settings',
+	'cookie.title': 'Cookies and privacy',
+	'cookie.description':
+		'We use technical cookies to run the site and, with your permission, analytics cookies (Google Analytics 4) to understand how the site is used and improve it. You can accept all, reject non-essential cookies, or choose by category.',
+	'cookie.accept_all': 'Accept all',
+	'cookie.reject_all': 'Necessary only',
+	'cookie.manage': 'Manage preferences',
+	'cookie.preferences_title': 'Cookie preferences',
+	'cookie.save': 'Save preferences',
+	'cookie.close': 'Close',
+	'cookie.service_counter': 'services',
+	'cookie.privacy_link': 'Privacy policy',
+	'cookie.usage_title': 'How we use cookies',
+	'cookie.usage_description':
+		'We need some cookies for the site to work. Analytics cookies are optional and only run if you accept them. You can change your choice at any time from the footer.',
+	'cookie.necessary_title': 'Necessary',
+	'cookie.necessary_description':
+		'Required for security, language and the basic operation of the site. Always active.',
+	'cookie.functionality_title': 'Functionality',
+	'cookie.functionality_description':
+		'They remember usage preferences and improve form features. No additional cookies of this category are used right now.',
+	'cookie.analytics_title': 'Analytics',
+	'cookie.analytics_description':
+		'Google Analytics 4 (Google Ireland Ltd.) measures visits and site usage in aggregate: page views, searches and bookings. It uses _ga and _ga_* cookies with a lifetime of up to 2 years. It only runs with your consent.',
+	'cookie.more_title': 'More information',
+	'cookie.more_description':
+		'See our privacy policy to learn what data we process and how to exercise your rights.',
+	'cookie.service_ga': 'Google Analytics 4'
 };

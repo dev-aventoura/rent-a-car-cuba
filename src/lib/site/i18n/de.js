@@ -228,5 +228,34 @@ export default {
 	'booking.summary.extras_pending': 'Zusatzleistungen werden bei der Abholung bestätigt und bezahlt.',
 
 	'content.read_more': 'Weiterlesen',
-	'content.empty': 'Noch keine Inhalte veröffentlicht.'
+	'content.empty': 'Noch keine Inhalte veröffentlicht.',
+
+	'footer.cookie_settings': 'Cookie-Einstellungen',
+	'cookie.title': 'Cookies und Datenschutz',
+	'cookie.description':
+		'Wir verwenden technisch notwendige Cookies für den Betrieb der Website und, mit Ihrer Einwilligung, Analyse-Cookies (Google Analytics 4), um die Nutzung der Website zu verstehen und zu verbessern. Sie können alles akzeptieren, nicht notwendige Cookies ablehnen oder nach Kategorien wählen.',
+	'cookie.accept_all': 'Alle akzeptieren',
+	'cookie.reject_all': 'Nur notwendige',
+	'cookie.manage': 'Einstellungen verwalten',
+	'cookie.preferences_title': 'Cookie-Einstellungen',
+	'cookie.save': 'Einstellungen speichern',
+	'cookie.close': 'Schließen',
+	'cookie.service_counter': 'Dienste',
+	'cookie.privacy_link': 'Datenschutzerklärung',
+	'cookie.usage_title': 'So verwenden wir Cookies',
+	'cookie.usage_description':
+		'Einige Cookies sind für die Funktion der Website erforderlich. Analyse-Cookies sind optional und werden nur mit Ihrer Einwilligung aktiviert. Sie können Ihre Wahl jederzeit über die Fußzeile ändern.',
+	'cookie.necessary_title': 'Notwendig',
+	'cookie.necessary_description':
+		'Erforderlich für Sicherheit, Sprache und den grundlegenden Betrieb der Website. Immer aktiv.',
+	'cookie.functionality_title': 'Funktionalität',
+	'cookie.functionality_description':
+		'Merken sich Nutzungseinstellungen und verbessern Formularfunktionen. Derzeit werden keine zusätzlichen Cookies dieser Kategorie verwendet.',
+	'cookie.analytics_title': 'Analyse',
+	'cookie.analytics_description':
+		'Google Analytics 4 (Google Ireland Ltd.) misst Besuche und die Nutzung der Website in aggregierter Form: Seitenaufrufe, Suchen und Buchungen. Es verwendet die Cookies _ga und _ga_* mit einer Laufzeit von bis zu 2 Jahren. Es wird nur mit Ihrer Einwilligung aktiviert.',
+	'cookie.more_title': 'Weitere Informationen',
+	'cookie.more_description':
+		'In unserer Datenschutzerklärung erfahren Sie, welche Daten wir verarbeiten und wie Sie Ihre Rechte ausüben.',
+	'cookie.service_ga': 'Google Analytics 4'
 };

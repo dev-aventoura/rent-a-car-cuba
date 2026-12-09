@@ -1,9 +1,11 @@
 <script>
 	/** Resultados de búsqueda: resumen de la búsqueda + rejilla de coches. */
 	import Icon from '@iconify/svelte';
+	import { onMount } from 'svelte';
 	import { t } from '$lib/site/i18n/index.js';
 	import { longDate, money, rentalDays } from '$lib/site/format.js';
 	import { rentalPath } from '$lib/site/paths.js';
+	import { carItem, track, trackViewItemList } from '$lib/site/analytics.js';
 	import SearchBar from '$lib/site/components/SearchBar.svelte';
 	import CarCard from '$lib/site/components/CarCard.svelte';
 	import Alert from '$lib/site/components/Alert.svelte';
@@ -15,6 +17,28 @@
 	$: tr = (key, vars) => t(data.lang, key, vars);
 	$: search = data.search;
 	$: nights = rentalDays(search.from, search.to, search.ptime, search.dtime);
+
+	// GA4: búsqueda + resultados del listado (solo tras el consentimiento).
+	onMount(() => {
+		track('search', {
+			search_type: 'car_rental',
+			pickup_date: search.from,
+			return_date: search.to,
+			pickup_location: data.pickupName,
+			dropoff_location: data.dropoffName,
+			rental_days: nights,
+			result_count: data.cars.length,
+			language: data.lang
+		});
+
+		if (!data.cars.length) return;
+		trackViewItemList({
+			listId: 'cars',
+			listName: t(data.lang, 'results.title'),
+			items: data.cars.map((car, index) => carItem(car, index)),
+			lang: data.lang
+		});
+	});
 
 	let editing = false;
 </script>
@@ -112,7 +136,7 @@
 		</div>
 
 		<div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-			{#each data.cars as car (car.slug)}
+			{#each data.cars as car, index (car.slug)}
 				<CarCard
 					{car}
 					lang={data.lang}
@@ -123,6 +147,9 @@
 					ptime={search.ptime}
 					dtime={search.dtime}
 					days={nights}
+					listId="cars"
+					listName={tr('results.title')}
+					{index}
 				/>
 			{/each}
 		</div>

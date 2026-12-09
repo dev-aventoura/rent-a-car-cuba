@@ -5,11 +5,13 @@
 	 */
 	import Icon from '@iconify/svelte';
 	import { goto } from '$app/navigation';
+	import { onMount } from 'svelte';
 	import { t } from '$lib/site/i18n/index.js';
 	import { longDate, money, imageUrl, rentalDays } from '$lib/site/format.js';
 	import { findLocality, localityOptions } from '$lib/site/localities.js';
 	import { EXTRAS } from '$lib/site/extras.js';
 	import { bookingPath, localePath, rentalPath, carPath } from '$lib/site/paths.js';
+	import { carItem, trackViewItem } from '$lib/site/analytics.js';
 	import Button from '$lib/site/components/Button.svelte';
 	import Alert from '$lib/site/components/Alert.svelte';
 	import Combobox from '$lib/site/components/Combobox.svelte';
@@ -26,6 +28,23 @@
 	$: available = data.quote?.available !== false;
 	$: perDay = data.quote?.perUnitMin ?? data.product?.price ?? null;
 	$: total = data.quote?.total ?? null;
+
+	// GA4: ficha del coche como view_item (solo se envía tras el consentimiento).
+	onMount(() => {
+		trackViewItem({
+			item: carItem({ ...data.product, quote: data.quote }),
+			value: total,
+			currency,
+			days: data.days,
+			lang,
+			extra: {
+				pickup_date: data.search.from,
+				return_date: data.search.to,
+				pickup_location: data.pickupName,
+				dropoff_location: data.dropoffName
+			}
+		});
+	});
 
 	// Estado editable del panel: se inicializa con la búsqueda que llega.
 	let from = data.search.from;
@@ -227,7 +246,7 @@
 				<p class="site-eyebrow">02</p>
 				<h2 class="site-h2 mt-1">{tr('car.included.title')}</h2>
 				<ul class="mt-4 grid gap-3 sm:grid-cols-2">
-					{#each included as key}
+					{#each included as key (key)}
 						<li class="flex items-start gap-2 rounded-2xl bg-[var(--site-sand)]/70 p-3.5 text-sm text-[var(--site-ink)]">
 							<Icon icon="mdi:check-circle" class="mt-0.5 shrink-0 text-base text-emerald-600" />
 							{tr(key)}
@@ -242,7 +261,7 @@
 				<h2 class="site-h2 mt-1">{tr('booking.section.extras')}</h2>
 				<p class="mt-1 text-sm text-[var(--site-ink-soft)]">{tr('booking.extras.note')}</p>
 				<div class="mt-4 grid gap-3 sm:grid-cols-2">
-					{#each EXTRAS as extra}
+					{#each EXTRAS as extra (extra.code)}
 						<div class="flex items-start justify-between gap-3 rounded-2xl border border-[var(--site-line)] p-4">
 							<div class="flex min-w-0 items-start gap-3">
 								<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--site-primary)]/10 text-[var(--site-primary)]">
@@ -275,7 +294,7 @@
 				<p class="site-eyebrow">04</p>
 				<h2 class="site-h2 mt-1">{tr('car.terms.title')}</h2>
 				<div class="mt-4 divide-y divide-[var(--site-line)] overflow-hidden rounded-2xl border border-[var(--site-line)]">
-					{#each conditions as key, index}
+					{#each conditions as key, index (key)}
 						<details class="group bg-white" open={index === 0}>
 							<summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold transition hover:bg-[var(--site-sand)]/60">
 								{tr(`${key}.title`)}

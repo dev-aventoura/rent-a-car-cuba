@@ -4,8 +4,10 @@
 	 * y artículos.
 	 */
 	import Icon from '@iconify/svelte';
+	import { onMount } from 'svelte';
 	import { t } from '$lib/site/i18n/index.js';
 	import { localePath } from '$lib/site/paths.js';
+	import { carItem, trackViewItemList } from '$lib/site/analytics.js';
 	import SearchBar from '$lib/site/components/SearchBar.svelte';
 	import Button from '$lib/site/components/Button.svelte';
 	import CarCard from '$lib/site/components/CarCard.svelte';
@@ -19,6 +21,17 @@
 
 	$: tr = (key, vars) => t(data.lang, key, vars);
 	$: search = data.search;
+
+	// GA4: la flota destacada como listado (solo se envía tras el consentimiento).
+	onMount(() => {
+		if (!data.featured.length) return;
+		trackViewItemList({
+			listId: 'featured',
+			listName: t(data.lang, 'home.fleet.title'),
+			items: data.featured.map((car, index) => carItem(car, index)),
+			lang: data.lang
+		});
+	});
 
 	const promises = [
 		{ icon: 'mdi:airplane-landing', key: 'home.hero.point1' },
@@ -105,7 +118,7 @@
 		<div class="mt-6"><Alert tone="info">{tr('results.empty.text')}</Alert></div>
 	{:else}
 		<div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-			{#each data.featured as car (car.slug)}
+			{#each data.featured as car, index (car.slug)}
 				<CarCard
 					{car}
 					lang={data.lang}
@@ -116,6 +129,9 @@
 					ptime={search.ptime}
 					dtime={search.dtime}
 					days={data.days}
+					listId="featured"
+					listName={tr('home.fleet.title')}
+					{index}
 				/>
 			{/each}
 		</div>

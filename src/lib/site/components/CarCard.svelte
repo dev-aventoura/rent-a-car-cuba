@@ -3,6 +3,7 @@
 	import Icon from '@iconify/svelte';
 	import { t } from '$lib/site/i18n/index.js';
 	import { carPath } from '$lib/site/paths.js';
+	import { carItem, trackSelectItem } from '$lib/site/analytics.js';
 	import { money, imageUrl } from '$lib/site/format.js';
 
 	export let car;
@@ -14,6 +15,10 @@
 	export let ptime = '';
 	export let dtime = '';
 	export let days = 1;
+	/** Listado al que pertenece la tarjeta (GA4 `select_item`). */
+	export let listId = 'cars';
+	export let listName = '';
+	export let index = 0;
 
 	$: tr = (key, vars) => t(lang, key, vars);
 	$: available = car?.quote?.available !== false;
@@ -21,12 +26,23 @@
 	$: total = car?.quote?.total ?? null;
 	$: symbol = car?.quote?.currency ?? car?.currency ?? 'USD';
 	$: href = carPath(lang, car.slug, { from, to, pickup, dropoff, ptime, dtime });
+
+	/** Abrir la ficha desde el listado (evento de ecommerce de GA4). */
+	function trackOpen() {
+		trackSelectItem({
+			listId,
+			listName: listName || listId,
+			item: carItem(car, index),
+			index,
+			lang
+		});
+	}
 </script>
 
 <article
 	class="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-[var(--site-line)] bg-white transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_-32px_rgba(11,31,42,0.45)]"
 >
-	<a href={href} class="relative block aspect-[16/9] overflow-hidden bg-[var(--site-sand)]">
+	<a href={href} class="relative block aspect-[16/9] overflow-hidden bg-[var(--site-sand)]" on:click={trackOpen}>
 		{#if car.image}
 			<img
 				src={imageUrl(car.image, 720, 405)}
@@ -67,7 +83,7 @@
 	<div class="flex flex-1 flex-col gap-3 p-5">
 		<div>
 			<h3 class="site-h3 leading-snug">
-				<a href={href} class="hover:text-[var(--site-primary)]">{car.title}</a>
+				<a href={href} class="hover:text-[var(--site-primary)]" on:click={trackOpen}>{car.title}</a>
 			</h3>
 			{#if available && total !== null}
 				<p class="mt-1 text-xs text-[var(--site-ink-soft)]">
@@ -81,11 +97,12 @@
 			<a
 				href={href}
 				class="text-xs font-semibold text-[var(--site-ink-soft)] transition hover:text-[var(--site-primary)]"
+				on:click={trackOpen}
 			>
 				{tr('results.details')}
 			</a>
 			{#if available}
-				<a href={href} class="site-btn-primary site-btn-sm">
+				<a href={href} class="site-btn-primary site-btn-sm" on:click={trackOpen}>
 					{tr('results.book')}
 					<Icon icon="mdi:arrow-right" class="text-base" />
 				</a>

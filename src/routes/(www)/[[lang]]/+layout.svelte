@@ -5,9 +5,12 @@
 	 * El admin tiene su propio layout y no pasa por aquí.
 	 */
 	import '$lib/site/site.css';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/stores';
 	import Header from '$lib/site/components/Header.svelte';
 	import Footer from '$lib/site/components/Footer.svelte';
+	import CookieConsent from '$lib/site/components/CookieConsent.svelte';
+	import { trackPageView } from '$lib/site/analytics.js';
 	import { BRAND } from '$lib/site/site.js';
 
 	/** @type {{ lang: string, path: string }} */
@@ -20,11 +23,23 @@
 		code,
 		href: `${origin}/${code}${data.path === '/' ? '' : data.path}`
 	}));
+
+	// GA4 no recarga la página al navegar: cada navegación del cliente manda su
+	// propio page_view. La carga inicial la manda el módulo de analítica cuando
+	// arranca (tras el consentimiento), por eso `from === null` se ignora aquí.
+	afterNavigate(({ from, to }) => {
+		if (!from) return;
+		trackPageView({
+			lang,
+			title: typeof document !== 'undefined' ? document.title : '',
+			referrer: from.url.href
+		});
+	});
 </script>
 
 <svelte:head>
 	<link rel="canonical" href={canonical} />
-	{#each alternates as alternate}
+	{#each alternates as alternate (alternate.code)}
 		<link rel="alternate" hreflang={alternate.code} href={alternate.href} />
 	{/each}
 	<link rel="alternate" hreflang="x-default" href={`${origin}/es${data.path === '/' ? '' : data.path}`} />
@@ -39,3 +54,6 @@
 	</main>
 	<Footer {lang} />
 </div>
+
+<!-- Aviso de cookies: solo monta modales en el cliente. -->
+<CookieConsent {lang} />

@@ -229,5 +229,34 @@ export default {
 	'booking.summary.extras_pending': 'Los extras se confirman y se pagan al recoger el coche.',
 
 	'content.read_more': 'Leer más',
-	'content.empty': 'Todavía no hay contenido publicado.'
+	'content.empty': 'Todavía no hay contenido publicado.',
+
+	'footer.cookie_settings': 'Configurar cookies',
+	'cookie.title': 'Cookies y privacidad',
+	'cookie.description':
+		'Usamos cookies técnicas para que el sitio funcione y, si nos das permiso, cookies de analítica (Google Analytics 4) para entender cómo se usa la web y mejorarla. Puedes aceptar todo, rechazar lo no necesario o elegir por categorías.',
+	'cookie.accept_all': 'Aceptar todo',
+	'cookie.reject_all': 'Solo las necesarias',
+	'cookie.manage': 'Gestionar preferencias',
+	'cookie.preferences_title': 'Preferencias de cookies',
+	'cookie.save': 'Guardar preferencias',
+	'cookie.close': 'Cerrar',
+	'cookie.service_counter': 'servicios',
+	'cookie.privacy_link': 'Política de privacidad',
+	'cookie.usage_title': 'Cómo usamos las cookies',
+	'cookie.usage_description':
+		'Necesitamos algunas cookies para que la web funcione. Las de analítica son opcionales y solo se activan si las aceptas. Puedes cambiar tu elección cuando quieras desde el pie de página.',
+	'cookie.necessary_title': 'Necesarias',
+	'cookie.necessary_description':
+		'Imprescindibles para la seguridad, el idioma y el funcionamiento básico del sitio. Siempre están activas.',
+	'cookie.functionality_title': 'Funcionalidad',
+	'cookie.functionality_description':
+		'Permiten recordar preferencias de uso y mejorar funciones del formulario. Ahora mismo no se usan cookies adicionales de esta categoría.',
+	'cookie.analytics_title': 'Analítica',
+	'cookie.analytics_description':
+		'Google Analytics 4 (Google Ireland Ltd.) mide de forma agregada las visitas y el uso del sitio: páginas vistas, búsquedas y reservas. Usa cookies _ga y _ga_* con una duración de hasta 2 años. Solo se activa con tu consentimiento.',
+	'cookie.more_title': 'Más información',
+	'cookie.more_description':
+		'Consulta nuestra política de privacidad para saber qué datos tratamos y cómo ejercer tus derechos.',
+	'cookie.service_ga': 'Google Analytics 4'
 };

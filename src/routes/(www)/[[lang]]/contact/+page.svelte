@@ -6,6 +6,7 @@
 	 * `./+page.server.js`, que reenvía el mensaje al endpoint `/api/contact`.
 	 */
 	import { page } from '$app/stores';
+	import { onMount } from 'svelte';
 	import Icon from '@iconify/svelte';
 	import Alert from '$lib/site/components/Alert.svelte';
 	import Button from '$lib/site/components/Button.svelte';
@@ -14,6 +15,7 @@
 	import TextareaField from '$lib/site/components/TextareaField.svelte';
 	import { BRAND } from '$lib/site/site.js';
 	import { localePath } from '$lib/site/paths.js';
+	import { trackGenerateLead } from '$lib/site/analytics.js';
 	import dict from '$lib/site/i18n/pages/contact.js';
 
 	export let data;
@@ -34,6 +36,21 @@
 		value,
 		label: tr(`subject.${value}`)
 	}));
+
+	// GA4: el formulario se ha enviado y la acción redirige con `?sent=1`.
+	// Se limpia el parámetro para no repetir el lead al recargar.
+	onMount(() => {
+		if (!sent) return;
+		trackGenerateLead({ leadType: 'contact', lang: data.lang });
+
+		const url = new URL(window.location.href);
+		url.searchParams.delete('sent');
+		window.history.replaceState(
+			window.history.state,
+			'',
+			`${url.pathname}${url.search}${url.hash}`
+		);
+	});
 </script>
 
 <svelte:head>
@@ -203,7 +220,7 @@
 							{tr('info.social')}
 						</p>
 						<div class="mt-2.5 flex items-center gap-2">
-							{#each BRAND.social as item}
+							{#each BRAND.social as item (item.network)}
 								<a
 									href={item.href}
 									target="_blank"
@@ -219,12 +236,12 @@
 				{/if}
 			</div>
 
-			{#each BRAND.offices as office}
+			{#each BRAND.offices as office (office.city)}
 				<div class="site-card p-6">
 					<p class="site-eyebrow">{tr('info.office')}</p>
 					<h3 class="site-h3 mt-1">{office.city}</h3>
 					<p class="mt-2 text-sm leading-relaxed text-[var(--site-ink-soft)]">
-						{#each office.lines as line, index}{line}{#if index < office.lines.length - 1}<br />{/if}{/each}
+						{#each office.lines as line, index (index)}{line}{#if index < office.lines.length - 1}<br />{/if}{/each}
 					</p>
 				</div>
 			{/each}

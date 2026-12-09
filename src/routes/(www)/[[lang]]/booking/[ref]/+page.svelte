@@ -1,16 +1,85 @@
 <script>
 	/** Confirmación: referencia, resumen y siguientes pasos. */
 	import Icon from '@iconify/svelte';
+	import { onMount } from 'svelte';
 	import { t } from '$lib/site/i18n/index.js';
 	import { longDate } from '$lib/site/format.js';
 	import { localePath } from '$lib/site/paths.js';
+	import { trackPurchase } from '$lib/site/analytics.js';
 
 	/** @type {{ lang: string, reference: string, booking: any, dryRun: boolean }} */
 	export let data;
 
 	$: tr = (key, vars) => t(data.lang, key, vars);
 	$: booking = data.booking;
-	$: steps = ['confirm.next.1', 'confirm.next.2', 'confirm.next.3'];
+	const steps = ['confirm.next.1', 'confirm.next.2', 'confirm.next.3'];
+
+	// GA4: la reserva se ha creado (purchase). Se envía una vez por reserva y
+	// sesión; GA4 además deduplica por `transaction_id`.
+	onMount(() => {
+		if (data.dryRun) return;
+
+		const reference = String(data.reference ?? booking?.ref ?? '');
+		if (!reference) return;
+
+		const details = booking?.data && typeof booking.data === 'object' ? booking.data : {};
+		const currency = String(booking?.currency ?? 'USD');
+		const priceText = String(booking?.price ?? '')
+			.replace(/[^0-9.,-]/g, '')
+			.replace(',', '.');
+		const price = Number(priceText);
+		const carValue = Number.isFinite(price) ? price : 0;
+
+		/** @type {any[]} */
+		const items = [
+			{
+				item_id: String(booking?.code ?? details.product?.slug ?? ''),
+				item_name: String(booking?.car_type ?? details.product?.title ?? ''),
+				item_brand: booking?.vendor || undefined,
+				item_category: 'car_rental',
+				price: carValue > 0 ? carValue : undefined,
+				quantity: 1
+			}
+		];
+
+		let extrasValue = 0;
+		for (const extra of Array.isArray(details.extras) ? details.extras : []) {
+			const total = Number(extra?.total ?? extra?.value ?? 0);
+			if (!Number.isFinite(total) || total <= 0) continue;
+			extrasValue += total;
+			items.push({
+				item_id: String(extra?.code ?? ''),
+				item_name: String(extra?.name ?? ''),
+				item_category: 'extra',
+				price: total,
+				quantity: 1
+			});
+		}
+
+		try {
+			const key = `rac_ga_purchase_${reference}`;
+			if (sessionStorage.getItem(key)) return;
+			sessionStorage.setItem(key, '1');
+		} catch {
+			// sessionStorage bloqueado: se envía igual; GA4 deduplica por id.
+		}
+
+		trackPurchase({
+			transactionId: reference,
+			items,
+			value: carValue + extrasValue || null,
+			currency,
+			days: Number(booking?.trip_length) || 0,
+			lang: data.lang,
+			extra: {
+				travel_start: booking?.start_date || undefined,
+				travel_end: booking?.end_date || undefined,
+				pickup_location: booking?.trip_loc_departure?.Name || undefined,
+				dropoff_location: booking?.trip_loc_return?.Name || undefined,
+				vendor: booking?.vendor || undefined
+			}
+		});
+	});
 </script>
 
 <svelte:head>
@@ -105,7 +174,7 @@
 		<section class="site-card mt-6 p-6">
 			<h2 class="site-h3">{tr('confirm.next')}</h2>
 			<ol class="mt-4 space-y-4">
-				{#each steps as step, index}
+				{#each steps as step, index (step)}
 					<li class="flex gap-3">
 						<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--site-primary)]/10 text-xs font-bold text-[var(--site-primary)]">
 							{index + 1}

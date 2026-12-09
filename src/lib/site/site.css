@@ -191,3 +191,47 @@
 	border-radius: 1.5rem;
 	overflow: hidden;
 }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Aviso de cookies (vanilla-cookieconsent) — misma piel que el sitio.
+   `html:root` gana a las variables por defecto de la librería sin depender del
+   orden en que Vite inyecte los CSS.
+   ───────────────────────────────────────────────────────────────────────────── */
+html:root {
+	--cc-font-family: inherit;
+	--cc-bg: var(--site-paper);
+	--cc-primary-color: var(--site-ink);
+	--cc-secondary-color: var(--site-ink-soft);
+	--cc-btn-primary-bg: var(--site-primary);
+	--cc-btn-primary-border-color: var(--site-primary);
+	--cc-btn-primary-color: #ffffff;
+	--cc-btn-primary-hover-bg: var(--site-primary-dark);
+	--cc-btn-primary-hover-border-color: var(--site-primary-dark);
+	--cc-btn-primary-hover-color: #ffffff;
+	--cc-btn-secondary-bg: var(--site-sand);
+	--cc-btn-secondary-border-color: var(--site-line);
+	--cc-btn-secondary-color: var(--site-ink);
+	--cc-btn-secondary-hover-bg: var(--site-line);
+	--cc-btn-secondary-hover-border-color: var(--site-line);
+	--cc-btn-secondary-hover-color: var(--site-ink);
+	--cc-btn-border-radius: 0.75rem;
+	--cc-modal-border-radius: 1.25rem;
+	--cc-separator-border-color: var(--site-line);
+	--cc-footer-border-color: var(--site-line);
+	--cc-footer-bg: var(--site-sand);
+	--cc-footer-color: var(--site-ink-soft);
+	--cc-link-color: var(--site-primary);
+	--cc-toggle-on-bg: var(--site-primary);
+	--cc-toggle-off-bg: #c9d3d8;
+	--cc-toggle-on-knob-bg: #ffffff;
+	--cc-toggle-off-knob-bg: #ffffff;
+	--cc-toggle-readonly-bg: var(--site-line);
+	--cc-cookie-category-block-bg: var(--site-sand);
+	--cc-cookie-category-block-border: var(--site-line);
+	--cc-cookie-category-block-hover-bg: var(--site-sand);
+	--cc-cookie-category-block-hover-border: var(--site-line);
+	--cc-cookie-category-expanded-block-bg: var(--site-paper);
+	--cc-cookie-category-expanded-block-hover-bg: var(--site-sand);
+	--cc-overlay-bg: rgba(11, 31, 42, 0.55);
+	--cc-z-index: 2147483000;
+}

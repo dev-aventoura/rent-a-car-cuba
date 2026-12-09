@@ -6,8 +6,10 @@
 	 * correo ya estaba suscrito (la tabla tiene índice único por email).
 	 */
 	import { page } from '$app/stores';
+	import { onMount } from 'svelte';
 	import Icon from '@iconify/svelte';
 	import Button from '$lib/site/components/Button.svelte';
+	import { trackGenerateLead } from '$lib/site/analytics.js';
 	import { localePath } from '$lib/site/paths.js';
 	import dict from '$lib/site/i18n/pages/newsletter-thank-you.js';
 
@@ -15,6 +17,18 @@
 
 	$: tr = (key) => dict[data.lang]?.[key] ?? dict.es[key] ?? key;
 	$: exists = $page.url.searchParams.get('status') === 'exists';
+
+	// GA4: alta nueva del newsletter (una por sesión; `exists` no cuenta).
+	onMount(() => {
+		if (exists) return;
+		try {
+			if (sessionStorage.getItem('rac_ga_lead_newsletter')) return;
+			sessionStorage.setItem('rac_ga_lead_newsletter', '1');
+		} catch {
+			// sessionStorage bloqueado: se envía igual.
+		}
+		trackGenerateLead({ leadType: 'newsletter', lang: data.lang });
+	});
 </script>
 
 <svelte:head>

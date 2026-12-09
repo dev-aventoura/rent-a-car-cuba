@@ -70,7 +70,8 @@ export default {
 				title: 'Cookies y tecnologías similares',
 				paragraphs: [
 					'Usamos cookies técnicas necesarias para el funcionamiento del sitio y para recordar tu idioma y tu sesión. Estas cookies no requieren consentimiento.',
-					'Las cookies de análisis o de marketing, si se utilizan, solo se activan con tu consentimiento. Puedes borrarlas o bloquearlas desde la configuración de tu navegador; en ese caso algunas funciones del sitio pueden no estar disponibles.'
+					'Si aceptas, usamos Google Analytics 4 de Google Ireland Limited (Gordon House, Barrow Street, Dublín 4, Irlanda) para medir de forma agregada las páginas vistas, las búsquedas y las reservas y así mejorar el servicio. Google puede tratar datos de uso y direcciones IP; la posible transferencia a EE. UU. se ampara en las cláusulas contractuales tipo y, cuando proceda, en el Marco de Privacidad de Datos UE-EE. UU. La medición usa cookies _ga y _ga_* con una duración de hasta dos años.',
+					'Puedes cambiar o retirar tu consentimiento en cualquier momento desde «Configurar cookies» en el pie de página y evitar la medición con el complemento de inhabilitación de Google Analytics. No usamos estas cookies para publicidad personalizada.'
 				]
 			},
 			{
@@ -170,7 +171,8 @@ export default {
 				title: 'Cookies and similar technologies',
 				paragraphs: [
 					'We use technical cookies necessary for the website to work and to remember your language and session. These cookies do not require consent.',
-					'Analytics or marketing cookies, if used, are activated only with your consent. You can delete or block them in your browser settings; in that case some website functions may not be available.'
+					'If you accept, we use Google Analytics 4 from Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Ireland) to measure page views, searches and bookings in aggregate and improve the service. Google may process usage data and IP addresses; any transfer to the US relies on standard contractual clauses and, where applicable, the EU-US Data Privacy Framework. Measurement uses _ga and _ga_* cookies with a lifetime of up to two years.',
+					'You can change or withdraw your consent at any time from “Cookie settings” in the footer and avoid measurement with the Google Analytics opt-out browser add-on. We do not use these cookies for personalised advertising.'
 				]
 			},
 			{
@@ -270,7 +272,8 @@ export default {
 				title: 'Cookies und ähnliche Technologien',
 				paragraphs: [
 					'Wir verwenden technisch notwendige Cookies, damit die Website funktioniert und Sprache sowie Sitzung gespeichert werden. Diese Cookies benötigen keine Einwilligung.',
-					'Analyse- oder Marketing-Cookies werden, falls eingesetzt, nur mit Ihrer Einwilligung aktiviert. Sie können sie in Ihren Browsereinstellungen löschen oder blockieren; dann sind möglicherweise einige Funktionen der Website nicht verfügbar.'
+					'Mit Ihrer Einwilligung verwenden wir Google Analytics 4 von Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irland), um Seitenaufrufe, Suchen und Buchungen aggregiert zu messen und den Service zu verbessern. Google kann Nutzungsdaten und IP-Adressen verarbeiten; eine mögliche Übermittlung in die USA stützt sich auf Standardvertragsklauseln und, soweit anwendbar, auf das EU-US Data Privacy Framework. Die Messung verwendet die Cookies _ga und _ga_* mit einer Laufzeit von bis zu zwei Jahren.',
+					'Sie können Ihre Einwilligung jederzeit über „Cookie-Einstellungen“ in der Fußzeile ändern oder widerrufen und die Messung mit dem Google Analytics Opt-out-Browser-Add-on verhindern. Wir verwenden diese Cookies nicht für personalisierte Werbung.'
 				]
 			},
 			{
