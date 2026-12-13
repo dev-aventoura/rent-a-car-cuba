@@ -301,7 +301,9 @@
 								<Icon icon="mdi:chevron-down" class="text-lg text-[var(--site-ink-soft)] transition group-open:rotate-180" />
 							</summary>
 							<p class="px-4 pb-4 text-sm leading-relaxed text-[var(--site-ink-soft)]">
-								{tr(`${key}.text`)}
+								{key === 'car.terms.age'
+									? tr(`${key}.text`, data.driverAge)
+									: tr(`${key}.text`)}
 							</p>
 						</details>
 					{/each}

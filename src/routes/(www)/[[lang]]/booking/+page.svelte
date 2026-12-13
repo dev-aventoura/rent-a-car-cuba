@@ -16,7 +16,7 @@
 	import Toggle from '$lib/site/components/Toggle.svelte';
 	import EntryRequirements from '$lib/site/components/EntryRequirements.svelte';
 
-	/** @type {{ lang: string, slug: string, search: any, days: number, product: any, quote: any, rates: any[], data: any }} */
+	/** @type {{ lang: string, slug: string, search: any, days: number, product: any, quote: any, rates: any[], driverAge: { min: number, max: number }, data: any }} */
 	export let data;
 	/** @type {any} */
 	export let form = null;
@@ -40,7 +40,7 @@
 			if (line?.code && line.code in extraQty) extraQty[line.code] = Number(line.quantity ?? 0);
 		}
 	}
-	let ageOk = form?.values?.age_ok ?? true;
+	const driverAge = data.driverAge ?? { min: 16, max: 75 };
 
 	$: extraLines = Object.entries(extraQty)
 		.filter(([, quantity]) => Number(quantity) > 0)
@@ -107,6 +107,11 @@
 	function fieldError(name) {
 		const code = errors?.[name];
 		if (!code) return '';
+		if (name === 'driver_age') {
+			return code === 'required'
+				? tr('booking.error.required')
+				: tr('booking.age.error', driverAge);
+		}
 		if (code === 'invalid') return tr('booking.error.email');
 		return tr('booking.error.required');
 	}
@@ -322,27 +327,18 @@
 			</section>
 
 			<section class="site-card p-5 sm:p-6">
-				<label class="flex cursor-pointer items-start gap-3">
-					<input
-						type="checkbox"
-						name="age_ok"
-						checked={ageOk}
-						on:change={(event) => (ageOk = event.currentTarget.checked)}
-						class="mt-0.5 h-4 w-4 rounded border-slate-300 text-[var(--site-primary)] focus:ring-[var(--site-primary)]"
-					/>
-					<span class="min-w-0">
-						<span class="block text-sm font-semibold">{tr('booking.age.label')}</span>
-						<span class="mt-0.5 block text-xs leading-relaxed text-[var(--site-ink-soft)]">
-							{tr('booking.age.hint')}
-						</span>
-					</span>
-				</label>
-
-				{#if !ageOk}
-					<div class="mt-3">
-						<Alert tone="warning">{tr('booking.age.warning')}</Alert>
-					</div>
-				{/if}
+				<Field
+					name="driver_age"
+					type="number"
+					label={tr('booking.age.label')}
+					required
+					min={driverAge.min}
+					max={driverAge.max}
+					inputmode="numeric"
+					value={values.driver_age ?? ''}
+					hint={tr('booking.age.hint', driverAge)}
+					error={fieldError('driver_age')}
+				/>
 			</section>
 
 			<section class="site-card p-5 sm:p-6">

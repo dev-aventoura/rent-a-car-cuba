@@ -138,7 +138,7 @@ export default {
 		'The rental includes comprehensive insurance with an excess of up to USD 350 per claim. After an accident you must report it to the police and the supplier: without a police report the insurance does not apply.',
 	'car.terms.age.title': 'Age and licence history',
 	'car.terms.age.text':
-		'Drivers must be at least 21 and have held a licence for two years. Between 21 and 24, or from 75, the supplier charges a daily surcharge.',
+		'Drivers must be between {min} and {max} years old and have held a licence for two years. Drivers outside that range cannot book this car.',
 	'car.terms.fuel.title': 'Fuel',
 	'car.terms.fuel.text':
 		'The car is handed over with a full tank and returned empty. The first tank is paid with the booking and remaining fuel is not refunded.',
@@ -220,9 +220,9 @@ export default {
 		'car.extras.free': 'Free',
 	'car.extras.per_day': 'per day',
 	'car.extras.per_booking': 'per booking',
-	'booking.age.label': 'Driver between 25 and 75 years old',
-	'booking.age.hint': 'Outside that range the supplier charges a daily surcharge of about USD 13–20, paid at the desk.',
-	'booking.age.warning': 'You entered an age outside 25–75: the supplier will charge an age surcharge at hand-over.',
+	'booking.age.label': 'Driver age',
+	'booking.age.hint': 'The rental accepts drivers from {min} to {max} years old.',
+	'booking.age.error': 'Enter an age between {min} and {max} years.',
 	'booking.summary.car': 'Rental',
 	'booking.summary.extras': 'Additional services',
 	'booking.summary.grand_total': 'Total to pay',

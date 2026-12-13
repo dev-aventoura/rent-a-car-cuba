@@ -139,7 +139,7 @@ export default {
 		'El alquiler incluye seguro a todo riesgo con una franquicia de hasta 350 USD por siniestro. En caso de accidente hay que avisar a la policía y al proveedor: sin parte policial el seguro no cubre.',
 	'car.terms.age.title': 'Edad y antigüedad del carné',
 	'car.terms.age.text':
-		'El conductor debe tener al menos 21 años y el carné en vigor desde hace dos años. Entre 21 y 24 años, o a partir de 75, el proveedor aplica un suplemento diario.',
+		'El conductor debe tener entre {min} y {max} años y el carné en vigor desde hace dos años. Fuera de ese rango no se puede reservar este coche.',
 	'car.terms.fuel.title': 'Combustible',
 	'car.terms.fuel.text':
 		'El coche se entrega con el depósito lleno y se devuelve vacío. El primer depósito se paga con la reserva y el combustible restante no se reembolsa.',
@@ -221,9 +221,9 @@ export default {
 		'car.extras.free': 'Gratis',
 	'car.extras.per_day': 'por día',
 	'car.extras.per_booking': 'por reserva',
-	'booking.age.label': 'Conductor entre 25 y 75 años',
-	'booking.age.hint': 'Fuera de ese rango el proveedor aplica un suplemento diario de unos 13–20 USD, que se paga en el mostrador.',
-	'booking.age.warning': 'Has indicado una edad fuera de 25–75 años: el proveedor cobrará un suplemento por edad al entregar el coche.',
+	'booking.age.label': 'Edad del conductor',
+	'booking.age.hint': 'El alquiler admite conductores de {min} a {max} años.',
+	'booking.age.error': 'Indica una edad entre {min} y {max} años.',
 	'booking.summary.car': 'Alquiler',
 	'booking.summary.extras': 'Servicios adicionales',
 	'booking.summary.grand_total': 'Total a pagar',

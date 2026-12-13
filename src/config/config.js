@@ -11,10 +11,10 @@ export const site = {
 export const rental = {
     min_pickup_hour: 9,
     max_pickup_hour: 18,
-    min_age: 25,
+    min_age: 16,
     max_age: 75,
-    min_age_restricted: 21,
-    max_age_restricted: 90,
+    min_age_restricted: 16,
+    max_age_restricted: 75,
 }
 // export const supplier = 'GAVVIA:2362';
 // Filters

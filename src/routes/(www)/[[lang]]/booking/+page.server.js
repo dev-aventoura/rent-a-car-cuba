@@ -23,6 +23,7 @@ import { readSearch as readLocalitySearch, searchIds } from '$lib/site/search.js
 import { findLocality, toBookingLocation, localityName } from '$lib/site/localities.js';
 import { rentalDays, normalizeTime } from '$lib/site/format.js';
 import { readExtraLines, extrasTotal, extrasSummary, findExtra } from '$lib/site/extras.js';
+import { driverAgeRangeOf, isDriverAgeAllowed } from '$lib/site/driver-age.js';
 
 const PICKUP_HOUR = '10:00';
 const DROPOFF_HOUR = '10:00';
@@ -81,6 +82,7 @@ export const load = async ({ url, params }) => {
 		days: rentalDays(search.from, search.to, search.ptime, search.dtime),
 		product: car.product,
 		quote: car.quote,
+		driverAge: driverAgeRangeOf(car.product),
 		rates: car.rates.filter((rate) => rate.covers !== false)
 	};
 };
@@ -115,7 +117,7 @@ export const actions = {
 			passport: text(form.get('passport')),
 			flight: text(form.get('flight')),
 			message: text(form.get('message')),
-			age_ok: form.get('age_ok') === 'on',
+			driver_age: text(form.get('driver_age')),
 			terms: form.get('terms') === 'on'
 		};
 
@@ -135,6 +137,8 @@ export const actions = {
 		if (!values.passport) errors.passport = 'required';
 		if (!values.terms) errors.terms = 'required';
 		if (!values.car) errors.car = 'missing';
+		if (!values.driver_age) errors.driver_age = 'required';
+		else if (!Number.isInteger(Number(values.driver_age))) errors.driver_age = 'age_range';
 
 		if (Object.keys(errors).length > 0) {
 			return fail(400, { errors, values, extras, lang });
@@ -197,6 +201,18 @@ export const actions = {
 			return fail(502, { errors: { form: 'generic' }, values, extras, lang });
 		}
 
+		const driverAge = Number(values.driver_age);
+		const driverAgeRange = driverAgeRangeOf(car.product);
+		if (!isDriverAgeAllowed(driverAge, driverAgeRange)) {
+			return fail(400, {
+				errors: { driver_age: 'age_range' },
+				values,
+				extras,
+				lang,
+				driverAge: driverAgeRange
+			});
+		}
+
 		const personal = {
 			salutation: values.salutation,
 			name: values.name,
@@ -213,7 +229,7 @@ export const actions = {
 			zipcode: '',
 			city: '',
 			birthdate: '',
-			age: null,
+			age: driverAge,
 			pickup_time: values.ptime,
 			dropoff_time: values.dtime,
 			language: lang,
@@ -239,7 +255,7 @@ export const actions = {
 		const specialRequests = [
 			values.message,
 			extraNames.length ? `Extras solicitados: ${extraNames.join(', ')}` : '',
-			values.age_ok ? '' : 'Conductor fuera del rango 25–75 años (suplemento por edad)',
+			`Edad del conductor: ${driverAge} años`,
 			`Recogida: ${departure?.Name ?? values.pickup}`,
 			`Devolución: ${dropoff?.Name ?? values.dropoff}`
 		]

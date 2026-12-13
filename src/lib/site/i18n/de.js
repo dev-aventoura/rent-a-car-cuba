@@ -138,7 +138,7 @@ export default {
 		'Die Miete enthält eine Vollkaskoversicherung mit einer Selbstbeteiligung von bis zu 350 USD pro Schadenfall. Nach einem Unfall müssen Polizei und Anbieter informiert werden: ohne Polizeibericht greift die Versicherung nicht.',
 	'car.terms.age.title': 'Alter und Führerschein',
 	'car.terms.age.text':
-		'Fahrer müssen mindestens 21 Jahre alt sein und den Führerschein seit zwei Jahren besitzen. Zwischen 21 und 24 Jahren bzw. ab 75 Jahren berechnet der Anbieter einen Tageszuschlag.',
+		'Fahrer müssen zwischen {min} und {max} Jahre alt sein und den Führerschein seit zwei Jahren besitzen. Außerhalb dieses Bereichs kann dieses Auto nicht gebucht werden.',
 	'car.terms.fuel.title': 'Kraftstoff',
 	'car.terms.fuel.text':
 		'Das Auto wird mit vollem Tank übergeben und leer zurückgegeben. Die erste Tankfüllung wird mit der Buchung bezahlt, restlicher Kraftstoff wird nicht erstattet.',
@@ -220,9 +220,9 @@ export default {
 		'car.extras.free': 'Kostenlos',
 	'car.extras.per_day': 'pro Tag',
 	'car.extras.per_booking': 'pro Buchung',
-	'booking.age.label': 'Fahrer zwischen 25 und 75 Jahre',
-	'booking.age.hint': 'Außerhalb dieses Bereichs berechnet der Anbieter einen Tageszuschlag von etwa 13–20 USD, zahlbar am Schalter.',
-	'booking.age.warning': 'Du hast ein Alter außerhalb von 25–75 angegeben: Der Anbieter berechnet bei der Übergabe einen Alterszuschlag.',
+	'booking.age.label': 'Alter des Fahrers',
+	'booking.age.hint': 'Die Miete ist für Fahrer von {min} bis {max} Jahren möglich.',
+	'booking.age.error': 'Bitte ein Alter zwischen {min} und {max} Jahren angeben.',
 	'booking.summary.car': 'Miete',
 	'booking.summary.extras': 'Zusatzleistungen',
 	'booking.summary.grand_total': 'Zu zahlender Gesamtbetrag',
