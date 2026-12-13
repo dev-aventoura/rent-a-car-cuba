@@ -179,6 +179,8 @@ export default {
 		'No pudimos crear la reserva. Revisa tus datos o escríbenos si el problema continúa.',
 	'booking.error.unavailable':
 		'Ese coche ya no está disponible para las fechas elegidas. Prueba otros días.',
+	'booking.error.lead_time':
+		'La fecha de recogida elegida es demasiado próxima. Elige una fecha posterior.',
 	'booking.summary.title': 'Resumen',
 	'booking.summary.edit': 'Editar',
 	'booking.pay_note': 'No se cobra nada ahora. El pago se realiza al recoger el coche.',

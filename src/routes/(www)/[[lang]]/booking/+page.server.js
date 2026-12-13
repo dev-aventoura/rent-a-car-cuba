@@ -24,6 +24,7 @@ import { findLocality, toBookingLocation, localityName } from '$lib/site/localit
 import { rentalDays, normalizeTime } from '$lib/site/format.js';
 import { readExtraLines, extrasTotal, extrasSummary, findExtra } from '$lib/site/extras.js';
 import { driverAgeRangeOf, isDriverAgeAllowed } from '$lib/site/driver-age.js';
+import { bookingLeadDaysOf, earliestPickupDate } from '$lib/site/booking-lead.js';
 
 const PICKUP_HOUR = '10:00';
 const DROPOFF_HOUR = '10:00';
@@ -83,6 +84,7 @@ export const load = async ({ url, params }) => {
 		product: car.product,
 		quote: car.quote,
 		driverAge: driverAgeRangeOf(car.product),
+		leadDays: bookingLeadDaysOf(car.product),
 		rates: car.rates.filter((rate) => rate.covers !== false)
 	};
 };
@@ -210,6 +212,18 @@ export const actions = {
 				extras,
 				lang,
 				driverAge: driverAgeRange
+			});
+		}
+
+		const leadDays = bookingLeadDaysOf(car.product);
+		const earliestPickup = earliestPickupDate(leadDays);
+		if (search.from < earliestPickup) {
+			return fail(400, {
+				errors: { form: 'lead_time' },
+				values,
+				extras,
+				lang,
+				leadDays
 			});
 		}
 

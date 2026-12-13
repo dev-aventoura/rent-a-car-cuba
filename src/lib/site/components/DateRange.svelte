@@ -24,6 +24,8 @@
 	export let label = 'Fechas';
 	export let labelFrom = 'Recogida';
 	export let labelTo = 'Devolución';
+	/** Earliest selectable day, as `YYYY-MM-DD`; empty means today. */
+	export let minDate = '';
 	/** @type {'single'|'split'} */
 	export let layout = 'single';
 	/** @type {'default'|'bare'} */
@@ -121,7 +123,10 @@
 				layout === 'single'
 					? { delimiter: ' – ', tooltip: true, tooltipNumber: (numDays) => numDays }
 					: { tooltip: true, tooltipNumber: (numDays) => numDays },
-			LockPlugin: { minDate: new Date(), minDays: 1 }
+			LockPlugin: {
+				minDate: minDate ? new Date(`${minDate}T00:00:00`) : new Date(),
+				minDays: 1
+			}
 		};
 
 		if (layout === 'split' && endEl) options.elementEnd = endEl;

@@ -98,7 +98,8 @@
 
 	const formErrorText = {
 		generic: 'booking.error.generic',
-		unavailable: 'booking.error.unavailable'
+		unavailable: 'booking.error.unavailable',
+		lead_time: 'booking.error.lead_time'
 	};
 
 	$: formError = form?.errors?.form ? formErrorText[form.errors.form] ?? 'booking.error.generic' : null;

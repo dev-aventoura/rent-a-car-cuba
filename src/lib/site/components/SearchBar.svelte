@@ -12,6 +12,7 @@
 	import { localityOptions } from '$lib/site/localities.js';
 	import { localePath } from '$lib/site/paths.js';
 	import { rentalDays } from '$lib/site/format.js';
+	import { earliestPickupDate } from '$lib/site/booking-lead.js';
 	import Combobox from './Combobox.svelte';
 	import DateRange from './DateRange.svelte';
 	import Toggle from './Toggle.svelte';
@@ -36,6 +37,7 @@
 	$: pickupOptions = localityOptions(localities, lang, 'pickup');
 	$: dropoffOptions = localityOptions(localities, lang, 'dropoff');
 	$: days = from && to ? rentalDays(from, to, ptime, dtime) : 0;
+	$: minSearchDate = earliestPickupDate(7);
 
 	/** La devolución solo aparece si el usuario la activa. */
 	let differentDropoff = Boolean(dropoff) && dropoff !== pickup;
@@ -98,6 +100,7 @@
 				bind:to
 				layout="single"
 				variant="bare"
+				minDate={minSearchDate}
 				label={tr('search.dates')}
 				hint={days > 0 ? `${days} ${tr('results.days')}` : ''}
 			/>

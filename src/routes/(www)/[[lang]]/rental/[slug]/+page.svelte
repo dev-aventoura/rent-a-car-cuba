@@ -18,14 +18,16 @@
 	import DateRange from '$lib/site/components/DateRange.svelte';
 	import TimeSelect from '$lib/site/components/TimeSelect.svelte';
 	import Toggle from '$lib/site/components/Toggle.svelte';
+	import { earliestPickupDate } from '$lib/site/booking-lead.js';
 
-	/** @type {{ lang: string, slug: string, localities: any[], search: any, samePlace: boolean, days: number, product: any, quote: any, rates: any[] }} */
+	/** @type {{ lang: string, slug: string, localities: any[], search: any, samePlace: boolean, days: number, product: any, quote: any, rates: any[], leadDays: number }} */
 	export let data;
 
 	$: tr = (key, vars) => t(lang, key, vars);
 	$: lang = data.lang;
 	$: currency = data.quote?.currency ?? data.product?.currency ?? 'USD';
 	$: available = data.quote?.available !== false;
+	$: earliestPickup = earliestPickupDate(data.leadDays ?? 7);
 	$: perDay = data.quote?.perUnitMin ?? data.product?.price ?? null;
 	$: total = data.quote?.total ?? null;
 
@@ -349,7 +351,14 @@
 						/>
 					{/if}
 
-					<DateRange {lang} bind:from bind:to layout="single" label={tr('search.dates')} />
+					<DateRange
+						{lang}
+						bind:from
+						bind:to
+						layout="single"
+						label={tr('search.dates')}
+						minDate={earliestPickup}
+					/>
 
 					<div class="grid grid-cols-2 gap-2">
 						<TimeSelect

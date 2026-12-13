@@ -10,6 +10,7 @@
 import { defaultSearch } from './site.js';
 import { defaultLocality, findLocality } from './localities.js';
 import { isoDate, normalizeTime } from './format.js';
+import { earliestPickupDate } from './booking-lead.js';
 
 /** Horas por defecto del buscador, como en el sitio anterior. */
 const DEFAULT_TIME = '10:00';
@@ -20,10 +21,10 @@ const DEFAULT_TIME = '10:00';
  */
 export function readSearch(url, localities) {
 	const fallback = defaultSearch();
-	const today = new Date().toISOString().slice(0, 10);
+	const minFrom = earliestPickupDate(7);
 
 	let from = isoDate(url.searchParams.get('from') || '') || fallback.from;
-	if (from < today) from = fallback.from;
+	if (from < minFrom) from = fallback.from;
 
 	let to = isoDate(url.searchParams.get('to') || '') || fallback.to;
 	if (to <= from) {

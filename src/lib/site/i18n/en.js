@@ -178,6 +178,8 @@ export default {
 		'We could not create the booking. Check your details or write to us if it persists.',
 	'booking.error.unavailable':
 		'That car is no longer available for the selected dates. Try other days.',
+	'booking.error.lead_time':
+		'The selected pick-up date is too soon. Choose a later date.',
 	'booking.summary.title': 'Summary',
 	'booking.summary.edit': 'Edit',
 	'booking.pay_note': 'Nothing is charged now. You pay when picking up the car.',

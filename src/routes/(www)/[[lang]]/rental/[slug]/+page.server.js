@@ -10,6 +10,7 @@ import { readSearch, searchIds } from '$lib/site/search.js';
 import { localityName } from '$lib/site/localities.js';
 import { rentalDays } from '$lib/site/format.js';
 import { driverAgeRangeOf } from '$lib/site/driver-age.js';
+import { bookingLeadDaysOf } from '$lib/site/booking-lead.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export const load = async ({ params, url }) => {
@@ -45,6 +46,7 @@ export const load = async ({ params, url }) => {
 			product: product.product,
 			quote: product.quote,
 			driverAge: driverAgeRangeOf(product.product),
+			leadDays: bookingLeadDaysOf(product.product),
 			// Solo las tarifas que cubren todo el rango: el resto no se puede vender.
 			rates: product.rates.filter((rate) => rate.covers !== false)
 		};

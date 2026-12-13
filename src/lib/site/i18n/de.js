@@ -178,6 +178,8 @@ export default {
 		'Die Buchung konnte nicht erstellt werden. Prüfe deine Daten oder schreib uns.',
 	'booking.error.unavailable':
 		'Dieses Auto ist für die gewählten Daten nicht mehr verfügbar. Versuche andere Tage.',
+	'booking.error.lead_time':
+		'Das gewählte Abholdatum ist zu früh. Bitte ein späteres Datum wählen.',
 	'booking.summary.title': 'Übersicht',
 	'booking.summary.edit': 'Bearbeiten',
 	'booking.pay_note': 'Jetzt wird nichts berechnet. Die Zahlung erfolgt bei der Abholung.',
