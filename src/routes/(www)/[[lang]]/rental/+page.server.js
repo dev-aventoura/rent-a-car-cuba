@@ -12,6 +12,7 @@ import { loadLocalities } from '$lib/server/localities.js';
 import { readSearch, searchIds } from '$lib/site/search.js';
 import { localityName } from '$lib/site/localities.js';
 import { rentalDays } from '$lib/site/format.js';
+import { bookingLeadDaysOf, earliestPickupDate } from '$lib/site/booking-lead.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export const load = async ({ url, params }) => {
@@ -48,8 +49,12 @@ export const load = async ({ url, params }) => {
 			image: row.image,
 			price: row.price,
 			currency: row.currency,
+			minLeadDays: bookingLeadDaysOf(row),
 			quote: row.quote
 		}));
+		// A car whose lead time does not allow this pick-up date is not bookable:
+		// hide it instead of letting the click end in a rejected checkout.
+		cars = cars.filter((car) => search.from >= earliestPickupDate(car.minLeadDays));
 		// Los disponibles primero y, dentro de ellos, el precio por día.
 		cars.sort((a, b) => {
 			const availableA = a.quote?.available === false ? 1 : 0;
@@ -72,6 +77,7 @@ export const load = async ({ url, params }) => {
 		days,
 		cars,
 		error,
+		minLeadDays: cars.length ? Math.max(...cars.map((car) => car.minLeadDays)) : 7,
 		total: cars.length
 	};
 };
