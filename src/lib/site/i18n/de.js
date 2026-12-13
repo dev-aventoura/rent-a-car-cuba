@@ -169,6 +169,7 @@ export default {
 	'booking.terms': 'Ich akzeptiere die Mietbedingungen und die Datenschutzerklärung.',
 	'booking.accept': 'Ich akzeptiere',
 	'booking.submit': 'Buchung bestätigen',
+	'booking.sending': 'Wird gesendet...',
 	'booking.back': 'Zurück zum Auto',
 	'booking.error.required': 'Bitte die Pflichtfelder ausfüllen.',
 	'booking.error.email': 'Diese E-Mail sieht ungültig aus.',

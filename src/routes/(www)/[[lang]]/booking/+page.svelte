@@ -110,6 +110,13 @@
 		if (code === 'invalid') return tr('booking.error.email');
 		return tr('booking.error.required');
 	}
+
+	/** Desactiva el botón tras el primer envío para evitar duplicados. */
+	let submitting = false;
+
+	function onSubmit() {
+		submitting = true;
+	}
 </script>
 
 <svelte:head>
@@ -137,7 +144,7 @@
 	</div>
 
 	<div class="mt-8 grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-start">
-		<form method="POST" class="min-w-0 space-y-6">
+		<form method="POST" class="min-w-0 space-y-6" on:submit={onSubmit} aria-busy={submitting}>
 			<input type="hidden" name="car" value={data.slug} />
 			<input type="hidden" name="from" value={search.from} />
 			<input type="hidden" name="to" value={search.to} />
@@ -361,8 +368,8 @@
 					>
 						{tr('booking.back')}
 					</a>
-					<Button type="submit" variant="accent" size="lg" icon="mdi:check">
-						{tr('booking.submit')}
+					<Button type="submit" variant="accent" size="lg" icon="mdi:check" disabled={submitting}>
+						{submitting ? tr('booking.sending') : tr('booking.submit')}
 					</Button>
 				</div>
 

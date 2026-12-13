@@ -169,6 +169,7 @@ export default {
 	'booking.terms': 'I accept the rental terms and the privacy policy.',
 	'booking.accept': 'I accept',
 	'booking.submit': 'Confirm booking',
+	'booking.sending': 'Sending...',
 	'booking.back': 'Back to the car',
 	'booking.error.required': 'Please fill in the required fields.',
 	'booking.error.email': 'That email does not look valid.',

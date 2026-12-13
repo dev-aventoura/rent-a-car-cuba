@@ -17,18 +17,6 @@ import { query, queryOne } from './db.js';
 import { EXTRAS, findExtra } from '$lib/site/extras.js';
 
 /**
- * Referencia legible y única: `RAC-20261130-4F7K2Q`.
- *
- * @returns {string}
- */
-export function createReference() {
-	const now = new Date();
-	const stamp = now.toISOString().slice(0, 10).replaceAll('-', '');
-	const random = Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, 'X');
-	return `RAC-${stamp}-${random}`;
-}
-
-/**
  * Normaliza el correo: es la clave del cliente en el directorio.
  *
  * @param {string} email

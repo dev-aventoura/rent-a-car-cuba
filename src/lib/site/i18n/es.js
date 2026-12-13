@@ -170,6 +170,7 @@ export default {
 	'booking.terms': 'Acepto las condiciones del alquiler y la política de privacidad.',
 	'booking.accept': 'Acepto',
 	'booking.submit': 'Confirmar reserva',
+	'booking.sending': 'Enviando...',
 	'booking.back': 'Volver al coche',
 	'booking.error.required': 'Completa los campos obligatorios.',
 	'booking.error.email': 'Ese correo no parece válido.',

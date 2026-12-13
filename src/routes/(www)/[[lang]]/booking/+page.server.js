@@ -14,7 +14,8 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { createBooking, getCar, isNotFound, DigitourError } from '$lib/server/digitour.js';
 import { loadLocalities } from '$lib/server/localities.js';
-import { createReference, saveBooking } from '$lib/server/bookings.js';
+import { saveBooking, findBooking } from '$lib/server/bookings.js';
+import { createBookingReference } from '$lib/server/booking-reference.js';
 import { sendBookingEmail } from '$lib/server/mailer.js';
 import { serverConfig } from '$lib/server/env.js';
 import { carPath, localePath } from '$lib/site/paths.js';
@@ -148,10 +149,37 @@ export const actions = {
 			dropoff: values.dropoff
 		};
 		const days = rentalDays(search.from, search.to, search.ptime, search.dtime);
-		const reference = createReference();
+
+		// Referencia idempotente: mismo coche, fechas, horas, puntos, correo y
+		// extras dentro de la misma hora producen la misma referencia. Un doble
+		// envío, un reintento o una recarga no crean una reserva nueva.
+		const reference = createBookingReference({
+			car: values.car,
+			from: search.from,
+			to: search.to,
+			ptime: search.ptime,
+			dtime: search.dtime,
+			pickup: search.pickup,
+			dropoff: search.dropoff,
+			email: values.email,
+			extras
+		});
 
 		// Modo de prueba: se simula todo el flujo sin crear reservas ni enviar correos.
 		if (serverConfig.dryRun) {
+			throw redirect(303, localePath(lang, `/booking/${reference}`));
+		}
+
+		// Si esta reserva ya se guardó (reintento del mismo formulario), se abre
+		// su confirmación sin volver a llamar a la API ni reenviar el correo.
+		/** @type {any} */
+		let alreadySaved = null;
+		try {
+			alreadySaved = await findBooking(reference);
+		} catch (cause) {
+			console.error('[booking] no se pudo comprobar la referencia:', cause?.message ?? cause);
+		}
+		if (alreadySaved) {
 			throw redirect(303, localePath(lang, `/booking/${reference}`));
 		}
 
@@ -255,6 +283,20 @@ export const actions = {
 				console.error('[booking] error inesperado en la API:', cause);
 			}
 			return fail(502, { errors: { form: 'generic' }, values, extras, lang });
+		}
+
+		// La API devuelve la reserva que ya existe cuando la referencia se repite o
+		// cuando detecta un duplicado reciente. En ese caso no se guarda otra fila
+		// ni se reenvía el correo: se abre la confirmación que ya existe.
+		const duplicated = apiBooking?.created === false || apiBooking?.idempotent === true;
+		if (duplicated) {
+			const storedReference = String(apiBooking?.booking?.reference ?? '').trim();
+			const target = storedReference || reference;
+			console.info('[booking] envío duplicado, se reutiliza la reserva', target);
+			// Margen para que la petición que ganó la carrera guarde su fila en
+			// Supabase antes de abrir la confirmación.
+			await new Promise((resolve) => setTimeout(resolve, 250));
+			throw redirect(303, localePath(lang, `/booking/${target}`));
 		}
 
 		const quote = apiBooking?.booking?.price

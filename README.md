@@ -143,6 +143,13 @@ npm run check     # svelte-check
 4. Si el correo falla, la reserva sigue siendo válida: se registra el error y el admin la
    ve igualmente.
 
+La referencia de la reserva es **idempotente**: se deriva del coche, fechas, horas,
+puntos, correo y extras, más la hora UTC (`RAC-AAAAMMDDHH-HASH`). Un doble clic, un
+reintento del navegador o una recarga del formulario reutilizan la misma referencia, la
+API devuelve la reserva que ya existe y la web no vuelve a guardarla ni a enviar el
+correo. Además, la API deduplica envíos con la misma referencia (`identifier` único) y,
+como segunda barrera, reservas idénticas del mismo cliente en los últimos 10 minutos.
+
 La API aplica la misma regla de día extra que el admin de DigiTour: días = diferencia de
 fechas + 1 cuando la hora de devolución es estrictamente más tarde que la de recogida.
 Sin horas mantiene el cálculo anterior de solo fechas. La web solo muestra ese número de
