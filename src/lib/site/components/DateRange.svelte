@@ -13,6 +13,7 @@
 	 * cargue.
 	 */
 	import { createEventDispatcher, onMount, onDestroy } from 'svelte';
+	import { browser } from '$app/environment';
 	import Icon from '@iconify/svelte';
 	import pickerCss from '@easepick/bundle/dist/index.css?inline';
 
@@ -47,6 +48,8 @@
 	let singleEl;
 	/** @type {any} */
 	let picker = null;
+	/** Evita que `init()` siga montando el calendario tras desmontar el campo. */
+	let destroyed = false;
 
 	/** Overrides de marca para el calendario (vive en un shadow root). */
 	const BRAND_CSS = `
@@ -65,6 +68,12 @@
 			border: 1px solid #e6e1d8;
 			box-shadow: 0 30px 70px -30px rgba(11, 31, 42, 0.55);
 			padding: 6px;
+		}
+		@media (max-height: 560px) {
+			.container {
+				max-height: calc(100vh - 24px);
+				overflow-y: auto;
+			}
 		}
 		.container .header .month-name { font-weight: 800; letter-spacing: -0.01em; }
 		.container .day { border-radius: 10px; font-weight: 600; }
@@ -101,8 +110,55 @@
 	$: toText = display(to);
 	$: combined = fromText && toText ? `${fromText} – ${toText}` : fromText || toText;
 
+	/**
+	 * easepick calcula el límite del panel con coordenadas relativas a su
+	 * wrapper, no al viewport: cuando el campo está en la columna derecha de la
+	 * ficha (o cerca del borde derecho) el calendario se sale de la pantalla y
+	 * aparece recortado. Aquí se recoloca dentro del viewport tras cada apertura.
+	 */
+	function keepPickerInViewport() {
+		if (!picker) return;
+
+		const container = picker.ui?.container;
+		const wrapper = picker.ui?.wrapper;
+		const element = picker.options?.element;
+		if (!container || !wrapper || !(element instanceof HTMLElement)) return;
+		if (!container.classList.contains('show')) return;
+
+		const margin = 12;
+		const rect = container.getBoundingClientRect();
+		const input = element.getBoundingClientRect();
+
+		let dx = 0;
+		let dy = 0;
+
+		// Horizontal: nunca fuera por la derecha ni por la izquierda.
+		if (rect.right > window.innerWidth - margin) {
+			dx = window.innerWidth - margin - rect.right;
+		}
+		if (rect.left + dx < margin) dx = margin - rect.left;
+
+		// Vertical: si no cabe abajo, se abre encima del campo cuando hay sitio;
+		// si tampoco, sube lo justo para no salir por abajo.
+		if (rect.bottom > window.innerHeight - margin) {
+			const above = input.top - margin - rect.height;
+			dy = above >= margin
+				? above - rect.top
+				: window.innerHeight - margin - rect.bottom;
+		}
+		if (rect.top + dy < margin) dy = margin - rect.top;
+
+		if (!dx && !dy) return;
+
+		const left = Number.parseFloat(container.style.left) || 0;
+		const top = Number.parseFloat(container.style.top) || 0;
+		container.style.left = `${left + dx}px`;
+		container.style.top = `${top + dy}px`;
+	}
+
 	async function init() {
 		const { easepick, RangePlugin, LockPlugin } = await import('@easepick/bundle');
+		if (destroyed) return;
 
 		const options = {
 			element: layout === 'single' ? singleEl : startEl,
@@ -132,6 +188,23 @@
 		if (layout === 'split' && endEl) options.elementEnd = endEl;
 
 		picker = new easepick.create(options);
+
+		// El calendario se crea dentro del contenedor del campo. En la ficha del
+		// coche ese contenedor vive en una tarjeta con `overflow: hidden`, que
+		// recorta el panel. Se mueve el wrapper a <body> para que no lo recorte
+		// ningún ancestro; queda en coordenadas del viewport.
+		const wrapper = picker.ui?.wrapper;
+		if (wrapper instanceof HTMLElement && wrapper.parentElement !== document.body) {
+			wrapper.style.position = 'fixed';
+			wrapper.style.top = '0';
+			wrapper.style.left = '0';
+			document.body.appendChild(wrapper);
+		}
+
+		// El panel se recoloca dentro de la pantalla en cada apertura y al
+		// cambiar el tamaño de la ventana.
+		picker.on('show', keepPickerInViewport);
+		window.addEventListener('resize', keepPickerInViewport);
 
 		// easepick escribe en el input solo la fecha que recibe en `date`; aquí se
 		// conserva el rango que trae la URL y se abre el calendario en ese mes.
@@ -179,6 +252,8 @@
 	});
 
 	onDestroy(() => {
+		destroyed = true;
+		if (browser) window.removeEventListener('resize', keepPickerInViewport);
 		picker?.destroy();
 		picker = null;
 	});
