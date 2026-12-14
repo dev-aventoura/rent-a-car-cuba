@@ -125,7 +125,20 @@
 		<div
 			class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[var(--site-line)] pt-6 text-xs text-[var(--site-ink-soft)] sm:flex-row"
 		>
-			<p>© {year} {BRAND.legal}. {tr('footer.rights')}</p>
+			<div class="text-center sm:text-left">
+				<p>© {year} {BRAND.legal}. {tr('footer.rights')}</p>
+				<p class="mt-1">
+					powered by
+					<a
+						href="https://digitour.pro"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="font-semibold text-[var(--site-primary)] underline-offset-2 transition hover:underline"
+					>
+						DigiTour
+					</a>
+				</p>
+			</div>
 			<div class="flex items-center gap-4">
 				<button
 					type="button"
