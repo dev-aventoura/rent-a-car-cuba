@@ -232,7 +232,7 @@
 				>
 					<h3 class="site-h3">{article.title}</h3>
 					<p class="mt-2 flex-1 text-sm leading-relaxed text-[var(--site-ink-soft)]">
-						{article.excerpt}…
+						{article.excerpt}
 					</p>
 					<span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--site-primary)]">
 						{tr('content.read_more')}

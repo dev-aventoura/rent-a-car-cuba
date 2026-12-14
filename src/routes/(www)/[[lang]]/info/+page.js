@@ -10,99 +10,11 @@
 import { createClient } from '@supabase/supabase-js';
 import { PUBLIC_SUPABASE_ANON_KEY, PUBLIC_SUPABASE_URL } from '$env/static/public';
 import { normalizeLang } from '$lib/site/format.js';
+import { htmlToExcerpt } from '$lib/site/html.js';
 
 const supabase = createClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY, {
 	auth: { persistSession: false, autoRefreshToken: false }
 });
-
-/** Entidades HTML que aparecen en los artículos antiguos de la base de datos. */
-const NAMED_ENTITIES = {
-	amp: '&',
-	lt: '<',
-	gt: '>',
-	quot: '"',
-	apos: "'",
-	nbsp: ' ',
-	aacute: 'á',
-	eacute: 'é',
-	iacute: 'í',
-	oacute: 'ó',
-	uacute: 'ú',
-	uuml: 'ü',
-	auml: 'ä',
-	ouml: 'ö',
-	szlig: 'ß',
-	ntilde: 'ñ',
-	Aacute: 'Á',
-	Eacute: 'É',
-	Iacute: 'Í',
-	Oacute: 'Ó',
-	Uacute: 'Ú',
-	Uuml: 'Ü',
-	Auml: 'Ä',
-	Ouml: 'Ö',
-	Ntilde: 'Ñ',
-	agrave: 'à',
-	egrave: 'è',
-	igrave: 'ì',
-	ograve: 'ò',
-	ugrave: 'ù',
-	acirc: 'â',
-	ecirc: 'ê',
-	icirc: 'î',
-	ocirc: 'ô',
-	ucirc: 'û',
-	aelig: 'æ',
-	oslash: 'ø',
-	aring: 'å',
-	ccedil: 'ç',
-	ldquo: '“',
-	rdquo: '”',
-	lsquo: '‘',
-	rsquo: '’',
-	laquo: '«',
-	raquo: '»',
-	ndash: '–',
-	mdash: '—',
-	hellip: '…',
-	middot: '·',
-	bull: '•',
-	deg: '°',
-	euro: '€',
-	copy: '©',
-	reg: '®',
-	trade: '™',
-	frac12: '½',
-	times: '×'
-};
-
-/** @param {string} text */
-function decodeEntities(text) {
-	return text.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/g, (match, code) => {
-		if (code[0] === '#') {
-			const hex = code[1]?.toLowerCase() === 'x';
-			const value = parseInt(hex ? code.slice(2) : code.slice(1), hex ? 16 : 10);
-			return Number.isFinite(value) ? String.fromCodePoint(value) : match;
-		}
-		return NAMED_ENTITIES[code] ?? match;
-	});
-}
-
-/**
- * @param {string} html
- * @param {number} [max]
- */
-function excerpt(html, max = 220) {
-	const text = decodeEntities(String(html ?? '').replace(/<[^>]*>/g, ' '))
-		.replace(/\s+/g, ' ')
-		.trim();
-
-	if (text.length <= max) return text;
-
-	const cut = text.slice(0, max);
-	const lastSpace = cut.lastIndexOf(' ');
-	return `${(lastSpace > 20 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
-}
 
 /** @param {string} lang */
 async function fetchArticles(lang) {
@@ -141,7 +53,7 @@ export const load = async ({ params }) => {
 	return {
 		articles: articles.map((article) => ({
 			...article,
-			excerpt: excerpt(article.content)
+			excerpt: htmlToExcerpt(article.content)
 		})),
 		articlesLang,
 		articlesError

@@ -9,6 +9,7 @@
 	import Alert from '$lib/site/components/Alert.svelte';
 	import { localePath } from '$lib/site/paths.js';
 	import { longDate } from '$lib/site/format.js';
+	import { htmlToText } from '$lib/site/html.js';
 	import { t } from '$lib/site/i18n/index.js';
 	import dict from '$lib/site/i18n/pages/info.js';
 
@@ -23,59 +24,7 @@
 	$: article = data.article;
 	$: related = data.related ?? [];
 
-	/** Entidades HTML habituales en los artículos antiguos de la base de datos. */
-	const NAMED_ENTITIES = {
-		amp: '&',
-		lt: '<',
-		gt: '>',
-		quot: '"',
-		apos: "'",
-		nbsp: ' ',
-		aacute: 'á',
-		eacute: 'é',
-		iacute: 'í',
-		oacute: 'ó',
-		uacute: 'ú',
-		uuml: 'ü',
-		auml: 'ä',
-		ouml: 'ö',
-		szlig: 'ß',
-		ntilde: 'ñ',
-		Aacute: 'Á',
-		Eacute: 'É',
-		Iacute: 'Í',
-		Oacute: 'Ó',
-		Uacute: 'Ú',
-		ldquo: '“',
-		rdquo: '”',
-		lsquo: '‘',
-		rsquo: '’',
-		laquo: '«',
-		raquo: '»',
-		ndash: '–',
-		mdash: '—',
-		hellip: '…',
-		deg: '°',
-		euro: '€'
-	};
-
-	function decodeEntities(text) {
-		return text.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/g, (match, code) => {
-			if (code[0] === '#') {
-				const hex = code[1]?.toLowerCase() === 'x';
-				const value = parseInt(hex ? code.slice(2) : code.slice(1), hex ? 16 : 10);
-				return Number.isFinite(value) ? String.fromCodePoint(value) : match;
-			}
-			return NAMED_ENTITIES[code] ?? match;
-		});
-	}
-
-	const plain = (html) =>
-		decodeEntities(String(html ?? '').replace(/<[^>]*>/g, ' '))
-			.replace(/\s+/g, ' ')
-			.trim();
-
-	$: plainText = article ? plain(article.content) : '';
+	$: plainText = article ? htmlToText(article.content) : '';
 	$: readingMinutes = Math.max(1, Math.round(plainText.split(' ').filter(Boolean).length / 200));
 	$: readingText = tr('article.reading_time').replaceAll('{minutes}', String(readingMinutes));
 	$: description = plainText
@@ -194,7 +143,7 @@
 					{#if labels.length}
 						<p class="site-eyebrow mt-4">{tr('article.labels')}</p>
 						<div class="mt-2 flex flex-wrap gap-1.5">
-							{#each labels as label}<span class="site-chip">{label}</span>{/each}
+							{#each labels as label (label)}<span class="site-chip">{label}</span>{/each}
 						</div>
 					{/if}
 				</div>
@@ -242,7 +191,7 @@
 				</div>
 
 				<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-					{#each related as item}
+					{#each related as item (item.permalink)}
 						<a
 							href={articlePath(item.permalink)}
 							class="site-card site-card-hover group flex h-full flex-col overflow-hidden"

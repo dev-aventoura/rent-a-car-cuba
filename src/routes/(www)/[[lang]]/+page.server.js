@@ -8,6 +8,7 @@
 import { searchCars } from '$lib/server/digitour.js';
 import { loadLocalities } from '$lib/server/localities.js';
 import { query } from '$lib/server/db.js';
+import { htmlToExcerpt } from '$lib/site/html.js';
 import { defaultSearch } from '$lib/site/site.js';
 import { defaultLocality } from '$lib/site/localities.js';
 import { rentalDays } from '$lib/site/format.js';
@@ -98,16 +99,13 @@ export const load = async ({ params }) => {
 		apiError,
 		reviews: reviews.map((review) => ({
 			...review,
-			excerpt: String(review.content ?? '').replace(/<[^>]+>/g, '').slice(0, 220)
+			excerpt: htmlToExcerpt(review.content, 220)
 		})),
 		articles: articles.map((article) => ({
 			id: article.id,
 			title: article.title,
 			permalink: article.permalink,
-			excerpt: String(article.content ?? '')
-				.replace(/<[^>]+>/g, ' ')
-				.replace(/\s+/g, ' ')
-				.slice(0, 160)
+			excerpt: htmlToExcerpt(article.content, 160)
 		}))
 	};
 };

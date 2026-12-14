@@ -7,6 +7,7 @@
 	import Alert from '$lib/site/components/Alert.svelte';
 	import Button from '$lib/site/components/Button.svelte';
 	import { localePath } from '$lib/site/paths.js';
+	import { htmlToText } from '$lib/site/html.js';
 	import { BRAND } from '$lib/site/site.js';
 	import dict from '$lib/site/i18n/pages/help.js';
 
@@ -21,50 +22,6 @@
 	$: lang = data.lang ?? 'es';
 	$: page = dict[lang] ?? dict.es;
 	$: tr = (key) => page[key] ?? dict.es[key] ?? key;
-
-	/** Entidades HTML habituales en el contenido antiguo de la base de datos. */
-	const NAMED_ENTITIES = {
-		amp: '&',
-		lt: '<',
-		gt: '>',
-		nbsp: ' ',
-		aacute: 'á',
-		eacute: 'é',
-		iacute: 'í',
-		oacute: 'ó',
-		uacute: 'ú',
-		uuml: 'ü',
-		auml: 'ä',
-		ouml: 'ö',
-		szlig: 'ß',
-		ntilde: 'ñ',
-		ldquo: '“',
-		rdquo: '”',
-		laquo: '«',
-		raquo: '»',
-		ndash: '–',
-		mdash: '—',
-		hellip: '…',
-		deg: '°',
-		euro: '€'
-	};
-
-	function decodeEntities(text) {
-		return text.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/g, (match, code) => {
-			if (code[0] === '#') {
-				const hex = code[1]?.toLowerCase() === 'x';
-				const value = parseInt(hex ? code.slice(2) : code.slice(1), hex ? 16 : 10);
-				return Number.isFinite(value) ? String.fromCodePoint(value) : match;
-			}
-			return NAMED_ENTITIES[code] ?? match;
-		});
-	}
-
-	/** Quita las etiquetas HTML y resuelve entidades para buscar en el texto. */
-	const plain = (html) =>
-		decodeEntities(String(html ?? '').replace(/<[^>]*>/g, ' '))
-			.replace(/\s+/g, ' ')
-			.trim();
 
 	function sectionLabel(key) {
 		if (key === 'before' || key === 'after') return tr(`sections.${key}`);
@@ -81,7 +38,7 @@
 		const needle = rawQuery.trim().toLowerCase();
 		const filtered = needle
 			? items.filter((item) =>
-					`${item.title ?? ''} ${plain(item.content)}`.toLowerCase().includes(needle)
+					`${item.title ?? ''} ${htmlToText(item.content)}`.toLowerCase().includes(needle)
 				)
 			: items;
 
@@ -183,7 +140,7 @@
 		{/if}
 
 		<div class="max-w-4xl space-y-12">
-			{#each groups as group}
+			{#each groups as group (group.label)}
 				<div>
 					<div class="flex items-center gap-3">
 						<h2 class="site-h2">{group.label}</h2>
@@ -191,7 +148,7 @@
 					</div>
 
 					<div class="mt-5 space-y-3">
-						{#each group.items as item, index}
+						{#each group.items as item, index (item.id ?? index)}
 							<details
 								id={`faq-${item.id}`}
 								class="group site-card overflow-hidden"
