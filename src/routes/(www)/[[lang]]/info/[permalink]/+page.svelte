@@ -7,6 +7,8 @@
 	import Icon from '@iconify/svelte';
 	import Button from '$lib/site/components/Button.svelte';
 	import Alert from '$lib/site/components/Alert.svelte';
+	import Seo from '$lib/site/components/Seo.svelte';
+	import { SITE_ORIGIN, absoluteUrl, breadcrumbLd } from '$lib/site/seo.js';
 	import { localePath } from '$lib/site/paths.js';
 	import { longDate } from '$lib/site/format.js';
 	import { htmlToText } from '$lib/site/html.js';
@@ -38,12 +40,48 @@
 		: [];
 	$: showMap = article ? MAP_PERMALINKS.includes(article.permalink) : false;
 	$: articlePath = (permalink) => localePath(lang, `/info/${encodeURIComponent(permalink)}`);
+	$: canonicalUrl = article
+		? `${SITE_ORIGIN}/${lang}/info/${encodeURIComponent(article.permalink)}`
+		: `${SITE_ORIGIN}/${lang}/info`;
+	$: ogImage = article?.media || '/og-image.jpg';
+	$: jsonLd = article
+		? [
+				breadcrumbLd([
+					{ name: t(lang, 'nav.home'), url: localePath(lang) },
+					{ name: tr('hero.eyebrow'), url: localePath(lang, '/info') },
+					{ name: article.title, url: canonicalUrl }
+				]),
+				{
+					'@context': 'https://schema.org',
+					'@type': 'BlogPosting',
+					headline: article.title,
+					description,
+					image: [absoluteUrl(ogImage)],
+					datePublished: article.created_at,
+					dateModified: article.created_at,
+					inLanguage: lang,
+					mainEntityOfPage: canonicalUrl,
+					author: { '@type': 'Organization', name: 'Rent a Car Cuba' },
+					publisher: {
+						'@type': 'Organization',
+						name: 'Rent a Car Cuba',
+						logo: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/logo_full.png` }
+					}
+				}
+			]
+		: [];
 </script>
 
-<svelte:head>
-	<title>{article ? `${article.title} — Rent a Car Cuba` : tr('article.notfound.title')}</title>
-	<meta name="description" content={description} />
-</svelte:head>
+<Seo
+	title={article ? `${article.title} — Rent a Car Cuba` : tr('article.notfound.title')}
+	{description}
+	image={ogImage}
+	imageAlt={article?.title ?? ''}
+	type="article"
+	publishedTime={article?.created_at ?? ''}
+	noindex={!article}
+	{jsonLd}
+/>
 
 {#if !article}
 	<!-- Artículo inexistente -->

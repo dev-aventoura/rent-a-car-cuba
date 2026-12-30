@@ -12,6 +12,7 @@
 	import CookieConsent from '$lib/site/components/CookieConsent.svelte';
 	import { trackPageView } from '$lib/site/analytics.js';
 	import { BRAND } from '$lib/site/site.js';
+	import { ORGANIZATION_LD, jsonLdString } from '$lib/site/seo.js';
 
 	/** @type {{ lang: string, path: string }} */
 	export let data;
@@ -19,7 +20,9 @@
 	$: lang = data.lang ?? 'es';
 	$: origin = $page.url.origin;
 	$: canonical = `${origin}/${lang}${data.path === '/' ? '' : data.path}`;
-	$: alternates = ['es', 'en', 'de'].map((code) => ({
+	// Los permalinks de artículos no están traducidos: no hay alternates válidos.
+	$: isArticle = /^\/info\/.+/.test(data.path ?? '');
+	$: alternates = isArticle ? [] : ['es', 'en', 'de'].map((code) => ({
 		code,
 		href: `${origin}/${code}${data.path === '/' ? '' : data.path}`
 	}));
@@ -42,9 +45,12 @@
 	{#each alternates as alternate (alternate.code)}
 		<link rel="alternate" hreflang={alternate.code} href={alternate.href} />
 	{/each}
-	<link rel="alternate" hreflang="x-default" href={`${origin}/es${data.path === '/' ? '' : data.path}`} />
+	{#if !isArticle}
+		<link rel="alternate" hreflang="x-default" href={`${origin}/es${data.path === '/' ? '' : data.path}`} />
+	{/if}
 	<meta name="author" content={BRAND.parent} />
 	<meta name="theme-color" content="#0C5983" />
+	{@html `<script type="application/ld+json">${jsonLdString(ORGANIZATION_LD)}<\/script>`}
 </svelte:head>
 
 <div class="site-body flex min-h-screen flex-col">

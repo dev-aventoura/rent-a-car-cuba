@@ -1,4 +1,5 @@
 <script>
+	import Seo from '$lib/site/components/Seo.svelte';
 	/**
 	 * Página «Quiénes somos»: presentación de avenTOURa, cifras, valores y
 	 * equipo de las oficinas de Friburgo y La Habana.
@@ -57,10 +58,7 @@
 		: '';
 </script>
 
-<svelte:head>
-	<title>{tr('seo.title')}</title>
-	<meta name="description" content={tr('seo.description')} />
-</svelte:head>
+<Seo title={tr('seo.title')} description={tr('seo.description')} />
 
 <!-- Héroe -->
 <section class="relative isolate overflow-hidden bg-[var(--site-ink)]">

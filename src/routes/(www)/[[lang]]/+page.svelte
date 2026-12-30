@@ -13,6 +13,7 @@
 	import CarCard from '$lib/site/components/CarCard.svelte';
 	import SectionHeading from '$lib/site/components/SectionHeading.svelte';
 	import Alert from '$lib/site/components/Alert.svelte';
+	import Seo from '$lib/site/components/Seo.svelte';
 	import { BRAND } from '$lib/site/site.js';
 	import heroImage from '$assets/media/Rotes_Auto_Strand_Gepaeck.jpg';
 
@@ -49,10 +50,7 @@
 	const steps = ['home.steps.1', 'home.steps.2', 'home.steps.3'];
 </script>
 
-<svelte:head>
-	<title>{tr('seo.home.title')}</title>
-	<meta name="description" content={tr('seo.home.description')} />
-</svelte:head>
+<Seo title={tr('seo.home.title')} description={tr('seo.home.description')} />
 
 <!-- Héroe -->
 <section class="relative isolate overflow-hidden bg-[var(--site-ink)]">

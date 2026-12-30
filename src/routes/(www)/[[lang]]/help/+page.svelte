@@ -1,4 +1,5 @@
 <script>
+	import Seo from '$lib/site/components/Seo.svelte';
 	/**
 	 * Preguntas frecuentes agrupadas por sección, con buscador y acordeón
 	 * accesible basado en `<details>` / `<summary>`.
@@ -63,10 +64,7 @@
 	$: resultText = tr('search.count').replaceAll('{count}', String(filteredCount));
 </script>
 
-<svelte:head>
-	<title>{tr('seo.title')}</title>
-	<meta name="description" content={tr('seo.description')} />
-</svelte:head>
+<Seo title={tr('seo.title')} description={tr('seo.description')} />
 
 <!-- Cabecera y buscador -->
 <section class="border-b border-[var(--site-line)] bg-[var(--site-sand)] py-12 sm:py-16">

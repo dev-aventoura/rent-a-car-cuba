@@ -1,4 +1,5 @@
 <script>
+	import Seo from '$lib/site/components/Seo.svelte';
 	/**
 	 * Términos y condiciones: índice lateral y texto legal en `site-prose`.
 	 */
@@ -19,10 +20,7 @@
 	$: sections = tr('sections');
 </script>
 
-<svelte:head>
-	<title>{tr('seo.title')}</title>
-	<meta name="description" content={tr('seo.description')} />
-</svelte:head>
+<Seo title={tr('seo.title')} description={tr('seo.description')} />
 
 <section class="border-b border-[var(--site-line)] bg-[var(--site-sand)] py-12 sm:py-16">
 	<div class="site-container">

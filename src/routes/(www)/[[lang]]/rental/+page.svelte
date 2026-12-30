@@ -1,4 +1,5 @@
 <script>
+	import Seo from '$lib/site/components/Seo.svelte';
 	/** Resultados de búsqueda: resumen de la búsqueda + rejilla de coches. */
 	import Icon from '@iconify/svelte';
 	import { onMount } from 'svelte';
@@ -43,10 +44,10 @@
 	let editing = false;
 </script>
 
-<svelte:head>
-	<title>{tr('seo.cars.title')} — Rent a Car Cuba</title>
-	<meta name="description" content={tr('seo.cars.description')} />
-</svelte:head>
+<Seo
+	title={`${tr('seo.cars.title')} — Rent a Car Cuba`}
+	description={tr('seo.cars.description')}
+/>
 
 <div class="border-b border-[var(--site-line)] bg-[var(--site-sand)]">
 	<div class="site-container py-8 sm:py-10">

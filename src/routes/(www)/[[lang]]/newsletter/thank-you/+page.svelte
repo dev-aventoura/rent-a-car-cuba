@@ -1,4 +1,5 @@
 <script>
+	import Seo from '$lib/site/components/Seo.svelte';
 	/**
 	 * Página de gracias del newsletter.
 	 *
@@ -31,11 +32,7 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{tr('seo.title')}</title>
-	<meta name="description" content={tr('seo.description')} />
-	<meta name="robots" content="noindex" />
-</svelte:head>
+<Seo title={tr('seo.title')} description={tr('seo.description')} noindex />
 
 <section class="site-container py-16 sm:py-24">
 	<div class="mx-auto max-w-2xl text-center">

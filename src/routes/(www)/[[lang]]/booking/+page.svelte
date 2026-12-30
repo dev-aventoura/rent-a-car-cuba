@@ -1,4 +1,5 @@
 <script>
+	import Seo from '$lib/site/components/Seo.svelte';
 	/** Formulario de reserva. */
 	import Icon from '@iconify/svelte';
 	import { onMount } from 'svelte';
@@ -125,10 +126,10 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{tr('seo.booking.title')} — Rent a Car Cuba</title>
-	<meta name="description" content={tr('seo.booking.description')} />
-</svelte:head>
+<Seo
+	title={`${tr('seo.booking.title')} — Rent a Car Cuba`}
+	description={tr('seo.booking.description')}
+/>
 
 <div class="site-container py-8 sm:py-10">
 	<a

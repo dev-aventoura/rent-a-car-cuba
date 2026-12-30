@@ -1,4 +1,5 @@
 <script>
+	import Seo from '$lib/site/components/Seo.svelte';
 	/** Confirmación: referencia, resumen y siguientes pasos. */
 	import Icon from '@iconify/svelte';
 	import { onMount } from 'svelte';
@@ -82,11 +83,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{tr('seo.confirm.title')} — Rent a Car Cuba</title>
-	<meta name="description" content={tr('seo.confirm.description')} />
-	<meta name="robots" content="noindex" />
-</svelte:head>
+<Seo
+	title={`${tr('seo.confirm.title')} — Rent a Car Cuba`}
+	description={tr('seo.confirm.description')}
+	noindex
+/>
 
 <div class="site-container py-12 sm:py-16">
 	<div class="mx-auto max-w-3xl">

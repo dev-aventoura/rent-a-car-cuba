@@ -14,6 +14,9 @@
 	import { carItem, trackViewItem } from '$lib/site/analytics.js';
 	import Button from '$lib/site/components/Button.svelte';
 	import Alert from '$lib/site/components/Alert.svelte';
+	import Seo from '$lib/site/components/Seo.svelte';
+	import { BRAND } from '$lib/site/site.js';
+	import { SITE_ORIGIN, absoluteUrl, breadcrumbLd } from '$lib/site/seo.js';
 	import Combobox from '$lib/site/components/Combobox.svelte';
 	import DateRange from '$lib/site/components/DateRange.svelte';
 	import TimeSelect from '$lib/site/components/TimeSelect.svelte';
@@ -30,6 +33,43 @@
 	$: earliestPickup = earliestPickupDate(data.leadDays ?? 7);
 	$: perDay = data.quote?.perUnitMin ?? data.product?.price ?? null;
 	$: total = data.quote?.total ?? null;
+	$: description = `${data.product.title}${data.product.subtitle ? ` · ${data.product.subtitle}` : ''} — ${money(perDay, currency)} ${tr('results.per_day')}`;
+	$: canonicalUrl = `${SITE_ORIGIN}/${lang}/rental/${encodeURIComponent(data.slug)}`;
+	$: ogImage = imageUrl(data.product.image, 1200, 630) || '/og-image.jpg';
+	$: jsonLd = [
+		breadcrumbLd([
+			{ name: tr('nav.home'), url: localePath(lang) },
+			{ name: tr('nav.cars'), url: localePath(lang, '/rental') },
+			{ name: data.product.title, url: canonicalUrl }
+		]),
+		{
+			'@context': 'https://schema.org',
+			'@type': 'Product',
+			name: data.product.title,
+			description,
+			image: [absoluteUrl(ogImage)],
+			sku: data.slug,
+			brand: { '@type': 'Brand', name: BRAND.name },
+			...(available && perDay
+				? {
+						offers: {
+							'@type': 'Offer',
+							url: canonicalUrl,
+							price: Number(perDay),
+							priceCurrency: currency,
+							availability: 'https://schema.org/InStock',
+							priceSpecification: {
+								'@type': 'UnitPriceSpecification',
+								price: Number(perDay),
+								priceCurrency: currency,
+								unitCode: 'DAY',
+								unitText: 'per day'
+							}
+						}
+					}
+				: {})
+		}
+	];
 
 	// GA4: ficha del coche como view_item (solo se envía tras el consentimiento).
 	onMount(() => {
@@ -126,13 +166,13 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{data.product.title} — Rent a Car Cuba</title>
-	<meta
-		name="description"
-		content={`${data.product.title}${data.product.subtitle ? ` · ${data.product.subtitle}` : ''} — ${money(perDay, currency)} ${tr('results.per_day')}`}
-	/>
-</svelte:head>
+<Seo
+	title={`${data.product.title} — Rent a Car Cuba`}
+	{description}
+	image={ogImage}
+	type="product"
+	{jsonLd}
+/>
 
 <div class="border-b border-[var(--site-line)] bg-[var(--site-sand)]/60">
 	<div class="site-container py-6">
