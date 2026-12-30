@@ -13,6 +13,15 @@ import { defaultSearch } from '$lib/site/site.js';
 import { defaultLocality } from '$lib/site/localities.js';
 import { rentalDays } from '$lib/site/format.js';
 
+/** Nombre público: «Nombre A.» (solo la inicial del apellido). */
+function publicName(name) {
+	const parts = String(name ?? '').trim().split(/\s+/).filter(Boolean);
+	if (parts.length < 2) return parts[0] ?? '';
+	const first = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
+	const initial = parts[parts.length - 1].match(/\p{L}/u)?.[0]?.toUpperCase();
+	return initial ? `${first} ${initial}.` : first;
+}
+
 /** @type {import('./$types').PageServerLoad} */
 export const load = async ({ params }) => {
 	const lang = params.lang ?? 'es';
@@ -99,6 +108,7 @@ export const load = async ({ params }) => {
 		apiError,
 		reviews: reviews.map((review) => ({
 			...review,
+			name: publicName(review.name),
 			excerpt: htmlToExcerpt(review.content, 220),
 			origin: review.source || (review.country ? String(review.country).toUpperCase() : '')
 		})),

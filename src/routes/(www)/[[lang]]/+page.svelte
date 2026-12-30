@@ -201,7 +201,7 @@
 						<blockquote class="mt-4 text-sm leading-relaxed text-white/85">
 							“{review.excerpt}”
 						</blockquote>
-						<figcaption class="mt-4 flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-wide text-white/60">
+						<figcaption class="mt-4 flex items-center justify-between gap-3 text-xs font-semibold tracking-wide text-white/60">
 							<span>{review.name}</span>
 							{#if review.origin}
 								<span class="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] tracking-normal text-white/50">
