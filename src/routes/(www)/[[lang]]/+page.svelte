@@ -190,9 +190,9 @@
 				subtitle={tr('home.reviews.subtitle')}
 			/>
 
-			<div class="mt-10 grid gap-4 md:grid-cols-3">
-				{#each data.reviews.slice(0, 3) as review (review.name)}
-					<figure class="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+			<div class="mt-10 columns-1 gap-4 sm:columns-2 lg:columns-3">
+				{#each data.reviews as review (review.id)}
+					<figure class="mb-4 break-inside-avoid rounded-2xl border border-white/10 bg-white/[0.04] p-6">
 						<div class="flex gap-1 text-[var(--site-gold)]">
 							{#each Array(5) as _, index (index)}
 								<Icon icon="mdi:star" class="text-base" />
@@ -201,8 +201,13 @@
 						<blockquote class="mt-4 text-sm leading-relaxed text-white/85">
 							“{review.excerpt}”
 						</blockquote>
-						<figcaption class="mt-4 text-xs font-semibold uppercase tracking-wide text-white/60">
-							{review.name}
+						<figcaption class="mt-4 flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-wide text-white/60">
+							<span>{review.name}</span>
+							{#if review.origin}
+								<span class="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] tracking-normal text-white/50">
+									{review.origin}
+								</span>
+							{/if}
 						</figcaption>
 					</figure>
 				{/each}

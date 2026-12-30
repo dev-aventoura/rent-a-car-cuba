@@ -69,9 +69,9 @@ export const load = async ({ params }) => {
 	let reviews = [];
 	try {
 		reviews = await query(
-			`select name, country, content from website_reviews
+			`select id, name, country, content, source from website_reviews
 			 where public is true and language = $1
-			 order by id desc limit 6`,
+			 order by id desc limit 24`,
 			[lang]
 		);
 	} catch (error) {
@@ -99,7 +99,8 @@ export const load = async ({ params }) => {
 		apiError,
 		reviews: reviews.map((review) => ({
 			...review,
-			excerpt: htmlToExcerpt(review.content, 220)
+			excerpt: htmlToExcerpt(review.content, 220),
+			origin: review.source || (review.country ? String(review.country).toUpperCase() : '')
 		})),
 		articles: articles.map((article) => ({
 			id: article.id,

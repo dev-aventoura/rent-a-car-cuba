@@ -12,6 +12,7 @@ export const columnDefs = (country_list) => {
         // { field: 'id', headerName: 'ID', maxWidth: 75, editable: false },
         { field: 'name', headerName: 'Name' },
         { field: 'content', headerName: 'Content' },
+        { field: 'source', headerName: 'Source' },
 
         {
             field: 'language', headerName: 'Language', maxWidth: 175, cellEditor: 'agRichSelectCellEditor',

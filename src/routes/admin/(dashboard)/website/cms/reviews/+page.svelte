@@ -33,6 +33,7 @@
 		country: '',
 		language: 'en',
 		content: '',
+		source: '',
 		public: true,
 	};
 
@@ -248,6 +249,12 @@
 				}}
 				label="Name"
 			/>
+			<Input
+				change={(e) => {
+					entry.source = e.target.value;
+				}}
+				label="Source"
+			/>
 
 			<div class="relative flex w-full">
 				<label
@@ -308,6 +315,7 @@
 					country: '',
 					language: 'en',
 					content: '',
+					source: '',
 					public: true,
 				};
 				entry_drawer = true;
