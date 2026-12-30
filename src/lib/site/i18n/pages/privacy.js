@@ -4,7 +4,7 @@
  */
 export default {
 	es: {
-		'seo.title': 'Política de privacidad — Rent a Car Cuba',
+		'seo.title': 'Política de privacidad | Rent a Car Cuba',
 		'seo.description':
 			'Cómo trata avenTOURa tus datos personales al reservar un coche de alquiler en Cuba, con qué finalidades y qué derechos puedes ejercer.',
 
@@ -105,7 +105,7 @@ export default {
 	},
 
 	en: {
-		'seo.title': 'Privacy policy — Rent a Car Cuba',
+		'seo.title': 'Privacy policy | Rent a Car Cuba',
 		'seo.description':
 			'How avenTOURa processes your personal data when you book a rental car in Cuba, for which purposes and which rights you can exercise.',
 
@@ -206,7 +206,7 @@ export default {
 	},
 
 	de: {
-		'seo.title': 'Datenschutzhinweise — Rent a Car Cuba',
+		'seo.title': 'Datenschutzhinweise | Rent a Car Cuba',
 		'seo.description':
 			'Wie avenTOURa Ihre personenbezogenen Daten bei der Buchung eines Mietwagens in Kuba verarbeitet, zu welchen Zwecken und welche Rechte Sie haben.',
 

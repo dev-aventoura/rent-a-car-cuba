@@ -7,7 +7,7 @@
  */
 export default {
 	es: {
-		'seo.title': 'Quiénes somos — Rent a Car Cuba',
+		'seo.title': 'Quiénes somos | Rent a Car Cuba',
 		'seo.description':
 			'Conoce al equipo de Rent a Car Cuba: más de 25 años organizando viajes a Cuba desde Friburgo y una oficina propia en La Habana.',
 
@@ -70,7 +70,7 @@ export default {
 	},
 
 	en: {
-		'seo.title': 'About us — Rent a Car Cuba',
+		'seo.title': 'About us | Rent a Car Cuba',
 		'seo.description':
 			'Meet the Rent a Car Cuba team: more than 25 years organising trips to Cuba from Freiburg, with our own office in Havana.',
 
@@ -132,7 +132,7 @@ export default {
 	},
 
 	de: {
-		'seo.title': 'Über uns — Rent a Car Cuba',
+		'seo.title': 'Über uns | Rent a Car Cuba',
 		'seo.description':
 			'Lernen Sie das Team von Rent a Car Cuba kennen: über 25 Jahre Kuba-Reisen aus Freiburg und ein eigenes Büro in Havanna.',
 

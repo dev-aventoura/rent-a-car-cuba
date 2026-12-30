@@ -5,7 +5,7 @@
 export default {
 	'brand.tagline': 'Alquiler de coches en Cuba',
 
-	'seo.home.title': 'Rent a Car Cuba — Alquiler de coches en Cuba',
+	'seo.home.title': 'Rent a Car Cuba | Alquiler de coches en Cuba',
 	'seo.home.description':
 		'Reserva tu coche de alquiler en Cuba con precios finales, recogida en aeropuertos de toda la isla y atención en español, inglés y alemán.',
 	'seo.cars.title': 'Coches de alquiler disponibles',

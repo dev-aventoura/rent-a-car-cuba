@@ -4,7 +4,7 @@
  */
 export default {
 	es: {
-		'seo.title': 'Términos y condiciones — Rent a Car Cuba',
+		'seo.title': 'Términos y condiciones | Rent a Car Cuba',
 		'seo.description':
 			'Condiciones generales de la intermediación de coches de alquiler en Cuba: reserva, precios, cancelación, conductores, seguro y responsabilidad.',
 
@@ -105,7 +105,7 @@ export default {
 	},
 
 	en: {
-		'seo.title': 'Terms and conditions — Rent a Car Cuba',
+		'seo.title': 'Terms and conditions | Rent a Car Cuba',
 		'seo.description':
 			'General conditions for brokering rental cars in Cuba: booking, prices, cancellation, drivers, insurance and liability.',
 
@@ -206,7 +206,7 @@ export default {
 	},
 
 	de: {
-		'seo.title': 'Allgemeine Geschäftsbedingungen — Rent a Car Cuba',
+		'seo.title': 'Allgemeine Geschäftsbedingungen | Rent a Car Cuba',
 		'seo.description':
 			'Allgemeine Bedingungen für die Vermittlung von Mietwagen in Kuba: Buchung, Preise, Storno, Fahrer, Versicherung und Haftung.',
 

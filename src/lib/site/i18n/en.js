@@ -5,7 +5,7 @@
 export default {
 	'brand.tagline': 'Car rental in Cuba',
 
-	'seo.home.title': 'Rent a Car Cuba — Car rental in Cuba',
+	'seo.home.title': 'Rent a Car Cuba | Car rental in Cuba',
 	'seo.home.description':
 		'Book your rental car in Cuba with final prices, airport pick-up across the island and support in Spanish, English and German.',
 	'seo.cars.title': 'Rental cars available',

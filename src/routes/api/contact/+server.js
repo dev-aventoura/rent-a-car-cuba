@@ -43,9 +43,9 @@ function buildHtml({ name, email, phone, comments }) {
 		<h2 style="margin:0 0 4px">Nuevo mensaje desde la web</h2>
 		<p style="margin:0 0 16px;color:#38505c;font-size:13px">Formulario de contacto de Rent a Car Cuba</p>
 		<table style="width:100%;border-collapse:collapse;font-size:14px">
-			${row('Nombre', escapeHtml(name) || '—')}
+			${row('Nombre', escapeHtml(name) || '-')}
 			${row('Correo', `<a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>`)}
-			${row('Teléfono', escapeHtml(phone) || '—')}
+			${row('Teléfono', escapeHtml(phone) || '-')}
 		</table>
 		<h3 style="margin:20px 0 6px;font-size:14px">Mensaje</h3>
 		<div style="white-space:pre-wrap;font-size:14px;line-height:1.6">${escapeHtml(comments)}</div>
@@ -75,7 +75,7 @@ export async function POST({ request }) {
 		return json({ error: 'missing_message' }, { status: 400 });
 	}
 
-	const subject = `Consulta web — ${name || email}`;
+	const subject = `Consulta web · ${name || email}`;
 
 	try {
 		await sendMail({

@@ -8,7 +8,7 @@
 
 export default {
 	es: {
-		'seo.title': 'Mapa de puntos de interés — Rent a Car Cuba',
+		'seo.title': 'Mapa de puntos de interés | Rent a Car Cuba',
 		'seo.description':
 			'Encuentra en el mapa las gasolineras y puntos de interés de Cuba que usamos en nuestras rutas. Busca por nombre y consulta las direcciones.',
 
@@ -33,7 +33,7 @@ export default {
 	},
 
 	en: {
-		'seo.title': 'Map of places of interest — Rent a Car Cuba',
+		'seo.title': 'Map of places of interest | Rent a Car Cuba',
 		'seo.description':
 			'Find the petrol stations and places of interest in Cuba that we use on our routes. Search by name and check the addresses.',
 
@@ -58,7 +58,7 @@ export default {
 	},
 
 	de: {
-		'seo.title': 'Karte der Orte von Interesse — Rent a Car Cuba',
+		'seo.title': 'Karte der Orte von Interesse | Rent a Car Cuba',
 		'seo.description':
 			'Finden Sie auf der Karte die Tankstellen und Orte von Interesse in Kuba, die wir auf unseren Routen nutzen. Suchen Sie nach Namen und rufen Sie die Adressen ab.',
 

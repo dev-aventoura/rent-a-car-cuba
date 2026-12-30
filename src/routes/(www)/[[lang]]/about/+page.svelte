@@ -196,7 +196,7 @@
 								{#if member.image}
 									<img
 										src={member.image}
-										alt={`${member.name} — ${member.position ?? ''}`}
+										alt={`${member.name} · ${member.position ?? ''}`}
 										class="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
 										loading="lazy"
 									/>

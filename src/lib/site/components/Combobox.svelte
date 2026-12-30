@@ -246,7 +246,7 @@
 						</button>
 					</li>
 				{:else}
-					<li class="px-4 py-6 text-center text-sm text-[var(--site-ink-soft)]">—</li>
+					<li class="px-4 py-6 text-center text-sm text-[var(--site-ink-soft)]">…</li>
 				{/each}
 			</ul>
 		</div>

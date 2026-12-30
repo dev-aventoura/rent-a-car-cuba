@@ -28,7 +28,7 @@ const SYMBOLS = { USD: '$', EUR: '€', CUP: '$', GBP: '£' };
  * @returns {string} `1.234 €` / `$120`
  */
 export function money(amount, currency = 'USD') {
-	if (amount === null || amount === undefined || Number.isNaN(Number(amount))) return '—';
+	if (amount === null || amount === undefined || Number.isNaN(Number(amount))) return '-';
 	const symbol = SYMBOLS[currency] ?? currency;
 	const rounded = Math.round(Number(amount) * 100) / 100;
 	const formatted = new Intl.NumberFormat('es-ES', {
@@ -48,13 +48,13 @@ export function money(amount, currency = 'USD') {
  * @param {string} [lang]
  */
 export function longDate(value, lang = 'es') {
-	if (!value) return '—';
+	if (!value) return '-';
 	const input =
 		typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
 			? `${value}T12:00:00`
 			: value;
 	const date = new Date(input);
-	if (Number.isNaN(date.getTime())) return '—';
+	if (Number.isNaN(date.getTime())) return '-';
 	const locale = { es: 'es-ES', en: 'en-GB', de: 'de-DE' }[lang] ?? 'es-ES';
 	return new Intl.DateTimeFormat(locale, {
 		weekday: 'short',

@@ -4,7 +4,7 @@
  */
 export default {
 	es: {
-		'seo.title': 'Guía de Cuba — Rent a Car Cuba',
+		'seo.title': 'Guía de Cuba | Rent a Car Cuba',
 		'seo.description':
 			'Artículos y consejos prácticos para recorrer Cuba en coche de alquiler: rutas, conducción, categorías de vehículos y mucho más.',
 
@@ -46,7 +46,7 @@ export default {
 	},
 
 	en: {
-		'seo.title': 'Cuba guide — Rent a Car Cuba',
+		'seo.title': 'Cuba guide | Rent a Car Cuba',
 		'seo.description':
 			'Articles and practical tips for exploring Cuba by rental car: routes, driving, vehicle categories and much more.',
 
@@ -88,7 +88,7 @@ export default {
 	},
 
 	de: {
-		'seo.title': 'Kuba-Guide — Rent a Car Cuba',
+		'seo.title': 'Kuba-Guide | Rent a Car Cuba',
 		'seo.description':
 			'Artikel und praktische Tipps für Kuba mit dem Mietwagen: Routen, Fahren, Fahrzeugkategorien und vieles mehr.',
 

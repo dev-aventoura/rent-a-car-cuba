@@ -193,7 +193,7 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   Aviso de cookies (vanilla-cookieconsent) — misma piel que el sitio.
+   Aviso de cookies (vanilla-cookieconsent): misma piel que el sitio.
    `html:root` gana a las variables por defecto de la librería sin depender del
    orden en que Vite inyecte los CSS.
    ───────────────────────────────────────────────────────────────────────────── */

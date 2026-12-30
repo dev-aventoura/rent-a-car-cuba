@@ -5,8 +5,8 @@
  * La API pública de DigiTour v1 no expone el catálogo de oficinas (no hay
  * endpoint de localidades): la reserva de coche acepta `pickup_location` y
  * `dropoff_location` como texto libre. Esta lista reproduce la información que
- * el negocio usa en su propio catálogo —código, ciudad, tipo (A aeropuerto /
- * L oficina), dirección y si abre 24 h— y se envía tal cual a la API, guardando
+ * el negocio usa en su propio catálogo (código, ciudad, tipo: A aeropuerto /
+ * L oficina, dirección y si abre 24 h) y se envía tal cual a la API, guardando
  * además la forma `{ Code, Name, Loc, Desc, type, airport }` que el admin pinta
  * en `site_rental.trip_loc_departure` / `trip_loc_return`.
  */
@@ -27,7 +27,7 @@
 export const LOCATIONS = [
 	{
 		code: 'HAV-T3',
-		name: 'La Habana — Aeropuerto José Martí, Terminal 3',
+		name: 'La Habana · Aeropuerto José Martí, Terminal 3',
 		loc: 'La Habana',
 		desc: 'Terminal 3, Ave. Van Troy e/ Final y Carretera Aeropuerto, Boyeros',
 		type: 'A',
@@ -36,7 +36,7 @@ export const LOCATIONS = [
 	},
 	{
 		code: 'HAV-T2',
-		name: 'La Habana — Aeropuerto José Martí, Terminal 2',
+		name: 'La Habana · Aeropuerto José Martí, Terminal 2',
 		loc: 'La Habana',
 		desc: 'Terminal 2, Ave. Van Troy e/ Final y Carretera Aeropuerto, Boyeros',
 		type: 'A',
@@ -45,7 +45,7 @@ export const LOCATIONS = [
 	},
 	{
 		code: 'HAV-KOH',
-		name: 'La Habana — Oficina Kohly',
+		name: 'La Habana · Oficina Kohly',
 		loc: 'La Habana',
 		desc: 'Calle 47 e/ 36 y 41, Rpto. Kohly, Playa',
 		type: 'L',
@@ -54,7 +54,7 @@ export const LOCATIONS = [
 	},
 	{
 		code: 'HAV-VED',
-		name: 'La Habana — Oficina Vedado',
+		name: 'La Habana · Oficina Vedado',
 		loc: 'La Habana',
 		desc: 'Calle L e/ 17 y 19, Vedado, Plaza de la Revolución',
 		type: 'L',
@@ -63,7 +63,7 @@ export const LOCATIONS = [
 	},
 	{
 		code: 'VRA',
-		name: 'Varadero — Aeropuerto Juan Gualberto Gómez',
+		name: 'Varadero · Aeropuerto Juan Gualberto Gómez',
 		loc: 'Varadero',
 		desc: 'Ave. Mártires de Barbados km 5-6, Carbonera, Matanzas',
 		type: 'A',
@@ -72,7 +72,7 @@ export const LOCATIONS = [
 	},
 	{
 		code: 'VRA-OFF',
-		name: 'Varadero — Oficina 1ra Avenida',
+		name: 'Varadero · Oficina 1ra Avenida',
 		loc: 'Varadero',
 		desc: 'Ave. 1ra y Calle 8, Varadero, Matanzas',
 		type: 'L',
@@ -81,7 +81,7 @@ export const LOCATIONS = [
 	},
 	{
 		code: 'SCU',
-		name: 'Santiago de Cuba — Aeropuerto Antonio Maceo',
+		name: 'Santiago de Cuba · Aeropuerto Antonio Maceo',
 		loc: 'Santiago de Cuba',
 		desc: 'Carretera Ave. Eduardo Chivas km 2½, Santiago de Cuba',
 		type: 'A',
@@ -90,7 +90,7 @@ export const LOCATIONS = [
 	},
 	{
 		code: 'SNU',
-		name: 'Santa Clara — Aeropuerto Abel Santamaría',
+		name: 'Santa Clara · Aeropuerto Abel Santamaría',
 		loc: 'Santa Clara',
 		desc: 'Carretera a Malezas km 11, Santa Clara, Villa Clara',
 		type: 'A',
@@ -99,7 +99,7 @@ export const LOCATIONS = [
 	},
 	{
 		code: 'CCC',
-		name: 'Cayo Coco — Aeropuerto Jardines del Rey',
+		name: 'Cayo Coco · Aeropuerto Jardines del Rey',
 		loc: 'Cayo Coco',
 		desc: 'Casasa, Cayo Coco, Ciego de Ávila',
 		type: 'A',
@@ -108,7 +108,7 @@ export const LOCATIONS = [
 	},
 	{
 		code: 'CYO',
-		name: 'Cayo Largo — Aeropuerto Vilo Acuña',
+		name: 'Cayo Largo · Aeropuerto Vilo Acuña',
 		loc: 'Cayo Largo del Sur',
 		desc: 'Aeropuerto Internacional Vilo Acuña, Isla de la Juventud',
 		type: 'A',
@@ -117,7 +117,7 @@ export const LOCATIONS = [
 	},
 	{
 		code: 'HOG',
-		name: 'Holguín — Aeropuerto Frank País',
+		name: 'Holguín · Aeropuerto Frank País',
 		loc: 'Holguín',
 		desc: 'Autopista Nacional y Carretera Central, Holguín',
 		type: 'A',
@@ -126,7 +126,7 @@ export const LOCATIONS = [
 	},
 	{
 		code: 'TRD',
-		name: 'Trinidad — Oficina centro histórico',
+		name: 'Trinidad · Oficina centro histórico',
 		loc: 'Trinidad',
 		desc: 'Calle Frank País e/ Fidel Claro y Simón Bolívar, Trinidad',
 		type: 'L',

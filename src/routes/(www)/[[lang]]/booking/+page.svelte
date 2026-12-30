@@ -127,7 +127,7 @@
 </script>
 
 <Seo
-	title={`${tr('seo.booking.title')} — Rent a Car Cuba`}
+	title={`${tr('seo.booking.title')} | Rent a Car Cuba`}
 	description={tr('seo.booking.description')}
 />
 
@@ -172,7 +172,7 @@
 						label={tr('booking.salutation')}
 						options={titles}
 						value={values.salutation ?? ''}
-						placeholder="—"
+						placeholder="-"
 					/>
 					<Field
 						name="email"

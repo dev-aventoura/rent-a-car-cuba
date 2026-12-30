@@ -33,7 +33,7 @@
 	$: earliestPickup = earliestPickupDate(data.leadDays ?? 7);
 	$: perDay = data.quote?.perUnitMin ?? data.product?.price ?? null;
 	$: total = data.quote?.total ?? null;
-	$: description = `${data.product.title}${data.product.subtitle ? ` · ${data.product.subtitle}` : ''} — ${money(perDay, currency)} ${tr('results.per_day')}`;
+	$: description = `${data.product.title}${data.product.subtitle ? ` · ${data.product.subtitle}` : ''} · ${money(perDay, currency)} ${tr('results.per_day')}`;
 	$: canonicalUrl = `${SITE_ORIGIN}/${lang}/rental/${encodeURIComponent(data.slug)}`;
 	$: ogImage = imageUrl(data.product.image, 1200, 630) || '/og-image.jpg';
 	$: jsonLd = [
@@ -167,7 +167,7 @@
 </script>
 
 <Seo
-	title={`${data.product.title} — Rent a Car Cuba`}
+	title={`${data.product.title} | Rent a Car Cuba`}
 	{description}
 	image={ogImage}
 	type="product"
@@ -450,7 +450,7 @@
 								{/if}
 							</div>
 							<span class="shrink-0 font-bold">
-								{available && total ? money(total, currency) : '—'}
+								{available && total ? money(total, currency) : '-'}
 							</span>
 						</div>
 
@@ -462,7 +462,7 @@
 						<div class="flex items-baseline justify-between gap-2 border-t border-[var(--site-line)] pt-2">
 							<span class="text-sm font-semibold">{tr('car.summary.total')}</span>
 							<span class="text-2xl font-black leading-none text-[var(--site-primary)]">
-								{available && total ? money(total, currency) : '—'}
+								{available && total ? money(total, currency) : '-'}
 							</span>
 						</div>
 					</div>

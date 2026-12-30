@@ -45,7 +45,7 @@
 </script>
 
 <Seo
-	title={`${tr('seo.cars.title')} — Rent a Car Cuba`}
+	title={`${tr('seo.cars.title')} | Rent a Car Cuba`}
 	description={tr('seo.cars.description')}
 />
 

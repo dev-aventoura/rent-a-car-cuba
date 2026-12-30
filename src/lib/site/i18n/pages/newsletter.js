@@ -8,7 +8,7 @@
 
 export default {
 	es: {
-		'seo.title': 'Newsletter — Rent a Car Cuba',
+		'seo.title': 'Newsletter | Rent a Car Cuba',
 		'seo.description':
 			'Recibe ofertas de alquiler de coches en Cuba, novedades de la flota y consejos de viaje. Sin spam y puedes darte de baja cuando quieras.',
 
@@ -38,7 +38,7 @@ export default {
 	},
 
 	en: {
-		'seo.title': 'Newsletter — Rent a Car Cuba',
+		'seo.title': 'Newsletter | Rent a Car Cuba',
 		'seo.description':
 			'Get car rental deals in Cuba, fleet news and travel tips. No spam, and you can unsubscribe at any time.',
 
@@ -67,7 +67,7 @@ export default {
 	},
 
 	de: {
-		'seo.title': 'Newsletter — Rent a Car Cuba',
+		'seo.title': 'Newsletter | Rent a Car Cuba',
 		'seo.description':
 			'Erhalten Sie Mietwagen-Angebote für Kuba, Neuigkeiten zum Fuhrpark und Reisetipps. Kein Spam – jederzeit abbestellbar.',
 

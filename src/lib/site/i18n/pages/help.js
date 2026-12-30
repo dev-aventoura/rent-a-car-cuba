@@ -4,7 +4,7 @@
  */
 export default {
 	es: {
-		'seo.title': 'Preguntas frecuentes — Rent a Car Cuba',
+		'seo.title': 'Preguntas frecuentes | Rent a Car Cuba',
 		'seo.description':
 			'Respuestas a las dudas más habituales sobre la reserva, el seguro y la recogida de tu coche de alquiler en Cuba.',
 
@@ -37,7 +37,7 @@ export default {
 	},
 
 	en: {
-		'seo.title': 'Frequently asked questions — Rent a Car Cuba',
+		'seo.title': 'Frequently asked questions | Rent a Car Cuba',
 		'seo.description':
 			'Answers to the most common questions about booking, insurance and picking up your rental car in Cuba.',
 
@@ -70,7 +70,7 @@ export default {
 	},
 
 	de: {
-		'seo.title': 'Häufige Fragen — Rent a Car Cuba',
+		'seo.title': 'Häufige Fragen | Rent a Car Cuba',
 		'seo.description':
 			'Antworten auf die häufigsten Fragen zu Buchung, Versicherung und Abholung Ihres Mietwagens in Kuba.',
 

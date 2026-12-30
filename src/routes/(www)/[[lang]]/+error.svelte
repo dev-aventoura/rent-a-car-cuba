@@ -15,7 +15,7 @@
 </script>
 
 <svelte:head>
-	<title>{title} — Rent a Car Cuba</title>
+	<title>{title} | Rent a Car Cuba</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

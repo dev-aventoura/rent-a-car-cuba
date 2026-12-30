@@ -4,7 +4,7 @@
  *
  * Lee la tabla `site_map_locations` con `@supabase/supabase-js` y las variables
  * públicas de entorno. Si la base de datos no responde (o no devuelve puntos),
- * se usa `locations.csv` —la misma lista exportada— para que el mapa siga
+ * se usa `locations.csv` (la misma lista exportada) para que el mapa siga
  * funcionando; en ese caso `fromFallback` avisa a la página.
  */
 

@@ -220,8 +220,8 @@ function voucherHtml(booking, lang = 'es') {
 	const rows = [
 		[ref, booking.ref],
 		[vehicle, `${booking.car_type} · ${booking.vendor}`],
-		[pickup, `${booking.start_date} ${booking.start_hour} — ${booking.trip_loc_departure?.Name ?? ''}`],
-		[dropoff, `${booking.end_date} ${booking.end_hour} — ${booking.trip_loc_return?.Name ?? ''}`],
+		[pickup, `${booking.start_date} ${booking.start_hour} · ${booking.trip_loc_departure?.Name ?? ''}`],
+		[dropoff, `${booking.end_date} ${booking.end_hour} · ${booking.trip_loc_return?.Name ?? ''}`],
 		[duration, `${booking.trip_length} ${days}`],
 		[amount, `${booking.price} ${booking.currency}`]
 	];
@@ -293,7 +293,7 @@ export async function sendBookingEmail({ to, lang, booking, personal }) {
 
 		const subject = template?.title
 			? renderTemplate(template.title, context)
-			: `Reserva ${booking.ref} — ${booking.car_type}`;
+			: `Reserva ${booking.ref} · ${booking.car_type}`;
 
 		const html = template?.content
 			? renderTemplate(template.content, context)

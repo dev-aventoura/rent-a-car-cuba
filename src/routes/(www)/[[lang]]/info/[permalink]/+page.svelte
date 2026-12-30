@@ -73,7 +73,7 @@
 </script>
 
 <Seo
-	title={article ? `${article.title} — Rent a Car Cuba` : tr('article.notfound.title')}
+	title={article ? `${article.title} | Rent a Car Cuba` : tr('article.notfound.title')}
 	{description}
 	image={ogImage}
 	imageAlt={article?.title ?? ''}

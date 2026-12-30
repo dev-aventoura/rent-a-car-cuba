@@ -4,7 +4,7 @@
  */
 export default {
 	es: {
-		'seo.title': 'Aviso legal — Rent a Car Cuba',
+		'seo.title': 'Aviso legal | Rent a Car Cuba',
 		'seo.description':
 			'Datos del titular de rent-a-car-cuba.com, condiciones de uso, propiedad intelectual y resolución de litigios.',
 
@@ -83,7 +83,7 @@ export default {
 	},
 
 	en: {
-		'seo.title': 'Legal notice — Rent a Car Cuba',
+		'seo.title': 'Legal notice | Rent a Car Cuba',
 		'seo.description':
 			'Company details for rent-a-car-cuba.com, conditions of use, intellectual property and dispute resolution.',
 
@@ -162,7 +162,7 @@ export default {
 	},
 
 	de: {
-		'seo.title': 'Impressum — Rent a Car Cuba',
+		'seo.title': 'Impressum | Rent a Car Cuba',
 		'seo.description':
 			'Angaben zum Betreiber von rent-a-car-cuba.com, Nutzungsbedingungen, Urheberrecht und Streitbeilegung.',
 

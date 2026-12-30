@@ -8,7 +8,7 @@
 
 export default {
 	es: {
-		'seo.title': 'Contacto — Rent a Car Cuba',
+		'seo.title': 'Contacto | Rent a Car Cuba',
 		'seo.description':
 			'Escríbenos para dudas sobre tu reserva, tarifas o itinerarios en Cuba. Atención en español, inglés y alemán desde nuestras oficinas de Freiburg y La Habana.',
 
@@ -67,7 +67,7 @@ export default {
 	},
 
 	en: {
-		'seo.title': 'Contact — Rent a Car Cuba',
+		'seo.title': 'Contact | Rent a Car Cuba',
 		'seo.description':
 			'Write to us about your booking, rates or itineraries in Cuba. Support in English, Spanish and German from our offices in Freiburg and Havana.',
 
@@ -126,7 +126,7 @@ export default {
 	},
 
 	de: {
-		'seo.title': 'Kontakt — Rent a Car Cuba',
+		'seo.title': 'Kontakt | Rent a Car Cuba',
 		'seo.description':
 			'Schreiben Sie uns bei Fragen zu Buchung, Preisen oder Routen in Kuba. Wir antworten auf Deutsch, Spanisch und Englisch aus unseren Büros in Freiburg und Havanna.',
 

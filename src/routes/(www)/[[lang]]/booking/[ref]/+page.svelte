@@ -84,7 +84,7 @@
 </script>
 
 <Seo
-	title={`${tr('seo.confirm.title')} — Rent a Car Cuba`}
+	title={`${tr('seo.confirm.title')} | Rent a Car Cuba`}
 	description={tr('seo.confirm.description')}
 	noindex
 />

@@ -5,7 +5,7 @@
 export default {
 	'brand.tagline': 'Mietwagen auf Kuba',
 
-	'seo.home.title': 'Rent a Car Cuba — Mietwagen auf Kuba',
+	'seo.home.title': 'Rent a Car Cuba | Mietwagen auf Kuba',
 	'seo.home.description':
 		'Buche deinen Mietwagen auf Kuba mit Endpreisen, Abholung an Flughäfen der ganzen Insel und Betreuung auf Spanisch, Englisch und Deutsch.',
 	'seo.cars.title': 'Verfügbare Mietwagen',

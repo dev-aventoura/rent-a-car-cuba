@@ -280,7 +280,7 @@
 				type="text"
 				readonly
 				value={combined}
-				placeholder={combined || '—'}
+				placeholder={combined || '-'}
 				class={variant === 'bare'
 					? 'w-full cursor-pointer border-0 bg-transparent py-0 pl-8 text-[15px] font-semibold leading-tight outline-none placeholder:text-slate-400'
 					: 'site-input cursor-pointer pl-9'}
@@ -309,7 +309,7 @@
 						type="text"
 						readonly
 						value={fromText}
-						placeholder={fromText || '—'}
+						placeholder={fromText || '-'}
 						class="site-input cursor-pointer pl-9"
 						aria-label={labelFrom}
 						on:focus={() => picker?.show({ target: startEl })}
@@ -329,7 +329,7 @@
 						type="text"
 						readonly
 						value={toText}
-						placeholder={toText || '—'}
+						placeholder={toText || '-'}
 						class="site-input cursor-pointer pl-9"
 						aria-label={labelTo}
 						on:focus={() => picker?.show({ target: endEl })}

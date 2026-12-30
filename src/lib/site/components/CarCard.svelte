@@ -107,7 +107,7 @@
 					<Icon icon="mdi:arrow-right" class="text-base" />
 				</a>
 			{:else}
-				<span class="text-xs text-[var(--site-ink-soft)]">{car?.quote?.reason || '—'}</span>
+				<span class="text-xs text-[var(--site-ink-soft)]">{car?.quote?.reason || '-'}</span>
 			{/if}
 		</div>
 	</div>

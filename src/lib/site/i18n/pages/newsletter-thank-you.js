@@ -8,7 +8,7 @@
 
 export default {
 	es: {
-		'seo.title': 'Suscripción registrada — Rent a Car Cuba',
+		'seo.title': 'Suscripción registrada | Rent a Car Cuba',
 		'seo.description': 'Tu suscripción al boletín de Rent a Car Cuba está registrada.',
 
 		'eyebrow': 'Newsletter',
@@ -27,7 +27,7 @@ export default {
 	},
 
 	en: {
-		'seo.title': 'Subscription registered — Rent a Car Cuba',
+		'seo.title': 'Subscription registered | Rent a Car Cuba',
 		'seo.description': 'Your subscription to the Rent a Car Cuba newsletter is registered.',
 
 		'eyebrow': 'Newsletter',
@@ -47,7 +47,7 @@ export default {
 	},
 
 	de: {
-		'seo.title': 'Anmeldung registriert — Rent a Car Cuba',
+		'seo.title': 'Anmeldung registriert | Rent a Car Cuba',
 		'seo.description': 'Ihre Anmeldung zum Newsletter von Rent a Car Cuba ist registriert.',
 
 		'eyebrow': 'Newsletter',

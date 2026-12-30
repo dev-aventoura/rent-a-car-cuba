@@ -66,7 +66,7 @@ Idiomas: `es`, `en`, `de`, con `hreflang` y canonical en todas las páginas.
 ## Analítica (Google Analytics 4) y cookies
 
 - **ID**: `G-FCQQLVCRWM`, configurable con `PUBLIC_GA_MEASUREMENT_ID` (si está vacío se
-  usa el del código). `PUBLIC_GA_DEBUG=true` —o `?ga_debug=1`— activa `debug_mode`
+usa el del código). `PUBLIC_GA_DEBUG=true` (o `?ga_debug=1`) activa `debug_mode`
   para GA4 DebugView y deja los eventos en la consola.
 - **Consentimiento (opt-in)**: GA4 **no se carga** hasta que el visitante acepta la
   categoría *analítica* del aviso de cookies (`vanilla-cookieconsent`, montado en
@@ -102,10 +102,10 @@ npm run dev              # http://localhost:5173
 
 Variables imprescindibles (ver `.env.example`):
 
-- `AVENTOURA_API_URL`, `AVENTOURA_API_TOKEN` — token **de servidor** con
+- `AVENTOURA_API_URL`, `AVENTOURA_API_TOKEN`: token **de servidor** con
   `catalog:read`, `bookings:write`, `customers:write`.
-- `PRIVATE_SUPABASE_CONNECTION_STRING` — cadena PostgreSQL de Supabase.
-- `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` — para el contenido y el admin.
+- `PRIVATE_SUPABASE_CONNECTION_STRING`: cadena PostgreSQL de Supabase.
+- `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`: para el contenido y el admin.
 
 Opcionales: `PUBLIC_GA_MEASUREMENT_ID` (por defecto `G-FCQQLVCRWM`), `PUBLIC_GA_DEBUG`
 y `BOOKING_DRY_RUN=true`, que simula la reserva sin llamar a la API, sin escribir en
@@ -184,12 +184,12 @@ coche.
 
 Tablas que usa la web (el admin las lee igual):
 
-- `site_clients` — una fila por correo (índice único `email`), actualizada en cada reserva.
-- `site_rental` — una fila por reserva: fechas, horas, `trip_loc_departure`/`trip_loc_return`
+- `site_clients`: una fila por correo (índice único `email`), actualizada en cada reserva.
+- `site_rental`: una fila por reserva: fechas, horas, `trip_loc_departure`/`trip_loc_return`
   (`{ Code, Name, Loc, Desc, type, airport }`), `data` con la instantánea de la cotización,
   `extras`, `vendor`, `car_type`, `code`, `ref`, `price`, `currency`.
-- `website_info`, `website_faq`, `website_team`, `website_reviews` — contenido del sitio.
-- `website_templates`, `options` — plantillas de correo y configuración SMTP.
+- `website_info`, `website_faq`, `website_team`, `website_reviews`: contenido del sitio.
+- `website_templates`, `options`: plantillas de correo y configuración SMTP.
 
 ---
 
